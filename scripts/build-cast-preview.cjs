@@ -5,7 +5,7 @@ const publicFiles = [
   'index.html', 'cast.html', 'cast-category.html', 'cast-men.html',
   'cast-women.html', 'cast-boys.html', 'cast-girls.html', 'cast-senior-men.html',
   'cast-senior-women.html', 'photographers.html', 'cast-styles.css',
-  'cast-editorial.css', 'cast-editorial.js', 'cast.js', 'cast-categories.js',
+  'cast-editorial.css', 'cast-cover-font.css', 'cast-editorial.js', 'cast.js', 'cast-categories.js',
   'cast-site-settings.js', 'cast-data.js', 'photographers.js',
   'photographers-data.js', 'assets/rana-left-20260926.jpg',
   'assets/osama-photographer.png', 'assets/ahd-photographer.webp',
@@ -13,6 +13,7 @@ const publicFiles = [
   'assets/cast-editorial/OFL-NotoSansArabic.txt',
   'assets/cast-editorial/OFL-Rakkas.txt',
   'assets/cast-editorial/Rakkas-arabic.woff2', 'assets/cast-editorial/paper.png',
+  'assets/cast-editorial/reemkufi.ttf', 'assets/cast-editorial/reemkufi-OFL.txt',
   'assets/cast-editorial/camera-pointer.svg', 'assets/cast-editorial/tap-focus.svg',
 ];
 

@@ -1,0 +1,13 @@
+@font-face {
+  font-family: "Reem Kufi";
+  src: url("assets/cast-editorial/reemkufi.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+.cast-home-page .cast-home-hero h1 {
+  font-family: "Reem Kufi", var(--editorial-display);
+  font-weight: 700;
+  line-height: 1.3;
+}

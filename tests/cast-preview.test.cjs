@@ -32,6 +32,16 @@ test('the Pages artifact is public-only and keeps the Cast routes and local imag
   assert.doesNotMatch(fs.readFileSync(path.join(out, '404.html'), 'utf8'), /<script|<form/);
   assert.match(fs.readFileSync(path.join(out, '_headers'), 'utf8'), /noindex[\s\S]+connect-src 'none'; form-action 'none'/);
   assert.throws(() => buildPreview(root, out), { code: 'EEXIST' });
+  for (const page of ['index.html', 'cast.html']) {
+    assert.match(fs.readFileSync(path.join(out, page), 'utf8'), /href="cast-cover-font\.css"/);
+  }
+  for (const page of ['cast-men.html', 'cast-category.html', 'photographers.html']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(out, page), 'utf8'), /cast-cover-font\.css/);
+  }
+  assert.match(fs.readFileSync(path.join(out, 'cast-cover-font.css'), 'utf8'),
+    /\.cast-home-page \.cast-home-hero h1 \{[^}]*font-family: "Reem Kufi"[^}]*font-weight: 700/);
+  assert.ok(fs.statSync(path.join(out, 'assets/cast-editorial/reemkufi.ttf')).size > 0);
+  assert.match(fs.readFileSync(path.join(out, 'assets/cast-editorial/reemkufi-OFL.txt'), 'utf8'), /SIL OPEN FONT LICENSE/i);
 });
 
 test('a later source build serves changed synthetic catalog data without changing the first build', (t) => {
