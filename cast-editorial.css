@@ -279,29 +279,20 @@ body.cast-page::before, body.registration-page::before, body.cast-admin-editoria
 .cast-tap-focus {
   position: absolute;
   z-index: 2;
-  inset-block-start: var(--cast-tap-y);
-  inset-inline-start: var(--cast-tap-x);
-  width: 36px;
+  top: var(--cast-tap-y);
+  left: var(--cast-tap-x);
+  width: 64px;
   aspect-ratio: 1;
-  translate: 50% -50%;
+  translate: -50% -50%;
   pointer-events: none;
-  background:
-    linear-gradient(#fffaf2, #fffaf2) left top / 9px 1px,
-    linear-gradient(#fffaf2, #fffaf2) left top / 1px 9px,
-    linear-gradient(#fffaf2, #fffaf2) right top / 9px 1px,
-    linear-gradient(#fffaf2, #fffaf2) right top / 1px 9px,
-    linear-gradient(#fffaf2, #fffaf2) left bottom / 9px 1px,
-    linear-gradient(#fffaf2, #fffaf2) left bottom / 1px 9px,
-    linear-gradient(#fffaf2, #fffaf2) right bottom / 9px 1px,
-    linear-gradient(#fffaf2, #fffaf2) right bottom / 1px 9px;
-  background-repeat: no-repeat;
-  filter: drop-shadow(0 0 2px #171412);
-  animation: cast-tap .3s ease-out both;
+  background: url("assets/cast-editorial/tap-focus.svg") center / contain no-repeat;
+  animation: cast-tap .29s ease-out both;
 }
 
 @keyframes cast-tap {
-  from { opacity: 1; scale: 1.25; }
-  to { opacity: 0; scale: 1; }
+  from { opacity: 0; scale: 1.2; }
+  20%, 45% { opacity: 1; scale: 1; }
+  to { opacity: 0; scale: .94; }
 }
 
 @media (pointer: fine) {
