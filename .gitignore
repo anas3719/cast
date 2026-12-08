@@ -7,3 +7,5 @@ public-service/
 
 .vercel
 .env*
+/dist-cast-preview/
+/.wrangler/
