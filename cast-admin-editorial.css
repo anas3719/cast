@@ -1,0 +1,74 @@
+/* Only the Cast admin loads this layer. The registration and directory keep their own styles. */
+html:has(.cast-admin-editorial) {
+  background: var(--editorial-paper);
+}
+
+.cast-admin-editorial {
+  --surface: #fbf8f2;
+  --surface-raised: #f6f2eb;
+  --surface-soft: #eae3d8;
+  --border: #c8beb2;
+  --border-strong: #8d8176;
+  --muted: #605650;
+  --accent-strong: var(--editorial-ink);
+  --accent-soft: #eee2e1;
+  --gold: #70461f;
+  --gold-soft: #f1e7d6;
+  --danger: #942f3c;
+  --danger-soft: #f5e3e3;
+  --success: #28614a;
+  --success-soft: #e5eee6;
+}
+
+.cast-admin-editorial .admin-header {
+  border-bottom-color: var(--text);
+  background: linear-gradient(#f2eee6db, #f2eee6db), url("assets/cast-editorial/paper.png") var(--bg);
+  color: var(--text);
+  backdrop-filter: none;
+}
+
+.cast-admin-editorial .admin-brand h1,
+.cast-admin-editorial :is(.directory-heading, .editor-heading, .editor-empty, .dialog-heading) h2 {
+  font: 400 26px/1.25 var(--editorial-display);
+}
+
+.cast-admin-editorial .admin-brand .brand-link {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--editorial-light);
+}
+
+.cast-admin-editorial :is(.brand-link, .button-primary):is(:hover, :focus-visible):not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.cast-admin-editorial .button-add {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.cast-admin-editorial :is(.button-danger, .dialog-error, .toast[data-state="error"]) {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.cast-admin-editorial :is(.profile-row.is-selected, .profile-row:hover) {
+  background: var(--accent-soft);
+}
+
+.cast-admin-editorial .field :is(input, textarea)::placeholder {
+  color: var(--muted);
+}
+
+.cast-admin-editorial .toast {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.cast-admin-editorial .toast[data-state="success"] {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+}
