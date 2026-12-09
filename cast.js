@@ -248,13 +248,15 @@ function createInfoItem(label, value, emptyValue = missingValue) {
   return wrapper;
 }
 
-function createMedia(member) {
+function createMedia(member, isDriveLink) {
   const mediaLink = document.createElement("a");
   mediaLink.className = "cast-card__media";
   mediaLink.href = member.folderUrl;
   mediaLink.target = "_blank";
   mediaLink.rel = "noreferrer";
-  mediaLink.setAttribute("aria-label", `فتح ملف ${member.name} في Google Drive`);
+  mediaLink.setAttribute("aria-label", isDriveLink
+    ? `فتح ملف ${member.name} في Google Drive`
+    : `فتح بورتفوليو ${member.name}`);
 
   if (member.photoUrl) {
     const image = document.createElement("img");
@@ -287,7 +289,8 @@ function createCastCard(member) {
   card.dataset.castId = member.id;
   applyCategoryTheme(card, categoryDefinition);
 
-  const media = createMedia(member);
+  const isDriveLink = member.folderUrl?.startsWith("https://drive.google.com/");
+  const media = createMedia(member, isDriveLink);
   const body = document.createElement("div");
   body.className = "cast-card__body";
   const header = document.createElement("div");
@@ -304,7 +307,7 @@ function createCastCard(member) {
   workLink.href = member.folderUrl;
   workLink.target = "_blank";
   workLink.rel = "noreferrer";
-  workLink.textContent = "اضغط لرؤية الأعمال";
+  workLink.textContent = isDriveLink ? "اضغط لرؤية الأعمال" : "فتح البورتفوليو";
 
   const selectLabel = document.createElement("label");
   selectLabel.className = "cast-select";
