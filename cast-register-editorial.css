@@ -1,0 +1,47 @@
+/* Loaded only by the public intake form. */
+html { background-color: var(--editorial-paper); }
+.registration-page { display: flow-root; }
+.registration-header.cast-index-kicker, .registration-main {
+  inline-size: min(calc(100% - 36px), 52rem);
+  max-inline-size: none;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+.registration-header.cast-index-kicker {
+  margin-block: 24px 0;
+  color: var(--editorial-wine);
+  padding-block: 8px;
+}
+.registration-header .registration-brand {
+  font: 400 28px/1.45 var(--editorial-display);
+}
+.registration-main { padding-block-start: 32px; }
+.registration-main .registration-section h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-block-end: 20px;
+  color: var(--editorial-ink);
+  font: 400 30px/1.4 var(--editorial-display);
+}
+.registration-section h2::before {
+  color: var(--editorial-wine);
+  font: 400 16px/1 var(--editorial-serif);
+  direction: ltr;
+}
+#details-heading::before { content: "01" / ""; }
+#media-heading::before { content: "02" / ""; }
+.registration-main .registration-notice a { color: var(--editorial-wine); }
+.registration-main .field input::placeholder { color: var(--editorial-muted); opacity: 1; }
+.registration-main :is(.field > span, .registration-options legend) { color: var(--editorial-ink); }
+.registration-main .field input { border-color: var(--border-strong); }
+.registration-main .field input[aria-invalid="true"] { border-color: var(--danger); }
+.registration-main .registration-error:empty { display: none; }
+@media (max-width: 600px) {
+  .registration-header.cast-index-kicker { margin-block-start: 16px; }
+  .registration-main { padding-block-start: 24px; }
+  .registration-main .registration-section h2 { font-size: 26px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .registration-main h1 { animation: cast-reveal .36s ease-out both; }
+}

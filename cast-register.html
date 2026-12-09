@@ -6,17 +6,15 @@
   <meta name="referrer" content="no-referrer" />
   <meta name="robots" content="noindex,nofollow" />
   <title>تسجيل الكاست</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="cast-admin.css?v=20260930" />
   <link rel="stylesheet" href="cast-registration.css?v=20261009" />
   <link rel="stylesheet" href="cast-editorial.css?v=20261208-2" />
+  <link rel="stylesheet" href="cast-register-editorial.css?v=1" />
 </head>
 <body class="registration-page">
-  <header class="registration-header">
+  <header class="registration-header cast-index-kicker">
     <a href="./" class="registration-brand">الكاست</a>
-    <span>طلب انضمام</span>
+    <span lang="en" dir="ltr">Cast Directory</span>
   </header>
   <main class="registration-main">
     <h1>تسجيل الكاست</h1>
@@ -26,12 +24,12 @@
         <h2 id="details-heading">البيانات الشخصية</h2>
         <div class="registration-grid">
           <label class="field registration-wide"><span>الاسم</span><input name="name" autocomplete="name" maxlength="120" required aria-describedby="error-name" /><small id="error-name" class="registration-error"></small></label>
-          <fieldset class="registration-options"><legend>الجنس</legend><label><input type="radio" name="gender" value="male" required />ذكر</label><label><input type="radio" name="gender" value="female" />أنثى</label><small id="error-gender" class="registration-error"></small></fieldset>
+          <fieldset class="registration-options" aria-describedby="error-gender"><legend>الجنس</legend><label><input type="radio" name="gender" value="male" required />ذكر</label><label><input type="radio" name="gender" value="female" />أنثى</label><small id="error-gender" class="registration-error"></small></fieldset>
           <label class="field"><span>العمر</span><input name="age" inputmode="numeric" required aria-describedby="error-age" /><small id="error-age" class="registration-error"></small></label>
           <label class="field"><span>الطول</span><input name="height" inputmode="decimal" required aria-describedby="error-height" /><small id="error-height" class="registration-error"></small></label>
           <label class="field"><span>الوزن</span><input name="weight" inputmode="decimal" required aria-describedby="error-weight" /><small id="error-weight" class="registration-error"></small></label>
           <label class="field"><span>الجنسية</span><input name="nationality" maxlength="80" aria-describedby="error-nationality" /><small id="error-nationality" class="registration-error"></small></label>
-          <fieldset class="registration-options"><legend>التحدث</legend><label><input type="radio" name="speaking" value="yes" required />متحدث / متحدثة</label><label><input type="radio" name="speaking" value="no" />غير متحدث / غير متحدثة</label><small id="error-speaking" class="registration-error"></small></fieldset>
+          <fieldset class="registration-options" aria-describedby="error-speaking"><legend>التحدث</legend><label><input type="radio" name="speaking" value="yes" required />متحدث / متحدثة</label><label><input type="radio" name="speaking" value="no" />غير متحدث / غير متحدثة</label><small id="error-speaking" class="registration-error"></small></fieldset>
           <label class="field registration-wide"><span>رقم الواتساب</span><input name="whatsapp" type="tel" dir="ltr" autocomplete="tel" placeholder="05xxxxxxxx / +9665xxxxxxxx" required aria-describedby="phone-privacy error-whatsapp" /><small id="phone-privacy">للتواصل الخاص مع الإدارة فقط، لا يظهر للعملاء.</small><small id="error-whatsapp" class="registration-error"></small></label>
         </div>
       </section>

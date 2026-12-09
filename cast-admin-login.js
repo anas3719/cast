@@ -7,6 +7,8 @@
   let returned = false;
   let error = '';
   let checkedAt = 0;
+  let stored = false;
+  let generation = 0;
   let refreshPromise;
   const fragment = new URLSearchParams(location.hash.slice(1));
   if (fragment.has('cast-session') || fragment.has('cast-login-error')) {
@@ -17,32 +19,55 @@
       if (expected && fragment.get('state') === expected && fragment.get('cast-session')) {
         session = fragment.get('cast-session');
         localStorage.setItem(key, session);
+        stored = true;
         returned = true;
       } else error = 'لم يكتمل تسجيل الدخول. تأكد من حسابك وتثبيت تطبيق الكاست على مستودع cast.';
     } catch { error = 'تعذر حفظ جلسة الدخول في هذا المتصفح.'; }
   }
-  try { session ||= localStorage.getItem(key) || ''; } catch { /* In-memory login still works. */ }
+  function syncSaved() {
+    try {
+      const value = localStorage.getItem(key);
+      if (value && value !== session) { session = value; checkedAt = 0; }
+      if (!value && stored) { session = ''; checkedAt = 0; generation++; }
+      stored = Boolean(value);
+    } catch { /* In-memory login still works. */ }
+  }
+  syncSaved();
   function clear() {
+    generation++;
+    stored = false;
     session = '';
     checkedAt = 0;
     try { localStorage.removeItem(key); } catch { /* Storage can be disabled. */ }
   }
   async function refresh() {
+    syncSaved();
     if (!session) return false;
     if (Date.now() - checkedAt < 120000) return true;
     if (refreshPromise) return refreshPromise;
+    const start = generation;
     const performRefresh = async () => {
-      // Another tab may have rotated the refresh token while this tab waited.
-      try { session = localStorage.getItem(key) || session; } catch { /* Use the in-memory session. */ }
-      const response = await fetch(`${service}/api/auth?action=session`, {
-        method: 'POST', headers: { Authorization: `Bearer ${session}` }, cache: 'no-store',
-      });
-      if (response.status === 401) { clear(); return false; }
-      if (!response.ok) throw new Error('خدمة تسجيل الدخول غير متاحة مؤقتًا. تعديلاتك محفوظة كمسودة.');
-      session = (await response.json()).session;
-      try { localStorage.setItem(key, session); } catch { /* Keep the active session in memory. */ }
-      checkedAt = Date.now();
-      return true;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        syncSaved();
+        if (!session || generation !== start) return false;
+        const sent = session;
+        const response = await fetch(`${service}/api/auth?action=session`, {
+          method: 'POST', headers: { Authorization: `Bearer ${sent}` }, cache: 'no-store',
+        });
+        const renewed = response.ok ? (await response.json()).session : null;
+        // A response belongs only to the credential we sent, not a newer login.
+        syncSaved();
+        if (!session || generation !== start) return false;
+        if (session !== sent) continue;
+        if (response.status === 401) { clear(); return false; }
+        if (!response.ok || typeof renewed !== 'string' || !renewed)
+          throw new Error('خدمة تسجيل الدخول غير متاحة مؤقتًا. تعديلاتك محفوظة كمسودة.');
+        session = renewed;
+        try { localStorage.setItem(key, session); stored = true; } catch { /* In-memory login still works. */ }
+        checkedAt = Date.now();
+        return true;
+      }
+      throw new Error('تغيّرت جلسة الدخول. أعد المحاولة.');
     };
     refreshPromise = (typeof navigator !== 'undefined' && navigator.locks
       ? navigator.locks.request('cast-admin-session-refresh', performRefresh)
