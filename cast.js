@@ -296,7 +296,13 @@ function createCastCard(member) {
   const header = document.createElement("div");
   header.className = "cast-card__header";
   const title = document.createElement("h3");
-  title.textContent = member.name;
+  const nameLink = document.createElement("a");
+  nameLink.className = "cast-card__name";
+  nameLink.href = media.href;
+  nameLink.target = media.target;
+  nameLink.rel = media.rel;
+  nameLink.textContent = member.name;
+  title.appendChild(nameLink);
   const badge = document.createElement("span");
   badge.className = "cast-card__category";
   badge.textContent = categoryLabels[member.category] || "ملف";

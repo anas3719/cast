@@ -1198,6 +1198,17 @@ h2 {
   line-height: 1.25;
 }
 
+.cast-card__name {
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.cast-card__name:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
 .cast-card__category {
   justify-self: start;
   border: 1px solid var(--category-border-soft);
