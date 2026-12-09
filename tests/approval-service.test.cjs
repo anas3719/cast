@@ -283,8 +283,9 @@ test('publication updates catalog and HTML cache versions atomically and retries
 });
 test('approval is not live until deployed public fields match; no contact is fetched',async()=>{
   let deployed=false;
-  const service=createApprovalService({fetcher:async url=>{
-    assert.ok(url.startsWith('https://anas3719.github.io/cast/cast-data.js?approved='));
+  const service=createApprovalService({fetcher:async (url,options)=>{
+    assert.equal(url,`https://cast.anasomar.sa/cast-data.js?approved=${commit}`);
+    assert.equal(options.redirect,'error');
     return new Response('window.castMembers='+JSON.stringify(deployed?[plan().profile]:[])+';');
   }});
   const body={action:'verify',grant:await grant(),commit};
