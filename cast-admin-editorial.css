@@ -72,3 +72,22 @@ html:has(.cast-admin-editorial) {
   background: var(--success-soft);
   color: var(--success);
 }
+
+@media (max-width: 680px) {
+  .cast-admin-editorial .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .cast-admin-editorial .header-actions > .icon-button {
+    flex: 0 0 44px;
+  }
+
+  .cast-admin-editorial .header-actions > #github-connect {
+    flex: 1 1 160px;
+  }
+
+  .cast-admin-editorial .header-actions > #publish-changes {
+    flex: 1 0 100%;
+  }
+}
