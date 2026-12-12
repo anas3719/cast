@@ -240,6 +240,7 @@ window.castMembers = [
   },
   {
     "id": "alaa-bogus",
+    "photoPosition": "top",
     "name": "الاء بوقس",
     "category": "women",
     "folderUrl": "https://drive.google.com/drive/folders/1kYyocp0xDle0ZOD64WlkcKrxC36NXdbi",
@@ -286,6 +287,7 @@ window.castMembers = [
   },
   {
     "id": "tala-khalid-girl",
+    "photoPosition": "top",
     "name": "تالا خالد",
     "category": "girls",
     "folderUrl": "https://drive.google.com/drive/folders/1y19DIgRSBrptxrGZrgnlmYeRWjjzt05B",
@@ -376,6 +378,7 @@ window.castMembers = [
   },
   {
     "id": "khalid-halawani",
+    "photoPosition": "top",
     "name": "خالد حلواني",
     "category": "men",
     "folderUrl": "https://drive.google.com/drive/folders/1jXUfA-WU99vnYHJyBv7Mw8Q2wp1TNg92",
@@ -485,6 +488,7 @@ window.castMembers = [
   },
   {
     "id": "rozan",
+    "photoPosition": "top",
     "name": "روزان",
     "category": "women",
     "folderUrl": "https://drive.google.com/drive/folders/13JGpxLuwIn3_qtCsjdZ9Tp0LIIHbEUMZ",
@@ -545,6 +549,7 @@ window.castMembers = [
   },
   {
     "id": "soka",
+    "photoPosition": "top",
     "name": "سوكا",
     "category": "women",
     "folderUrl": "https://drive.google.com/drive/folders/1c8aKAqfi-wevDYd4QxyQXQT9djxGx9h-",
@@ -623,6 +628,7 @@ window.castMembers = [
   },
   {
     "id": "ammar",
+    "photoPosition": "top",
     "name": "عمار حسن",
     "category": "men",
     "folderUrl": "https://drive.google.com/drive/folders/1KYwkdX_nFy-2OiFdSVayeVSIeh4x6oOd",
@@ -654,6 +660,7 @@ window.castMembers = [
   },
   {
     "id": "omar-mohammed-25",
+    "photoPosition": "top",
     "name": "عمر محمد",
     "category": "men",
     "folderUrl": "https://drive.google.com/drive/folders/1ITh9vZ1JnBKQRwFqMn3ftzIv6D6Zbu4i",
@@ -762,6 +769,7 @@ window.castMembers = [
   },
   {
     "id": "mazen",
+    "photoPosition": "top",
     "name": "مازن",
     "category": "boys",
     "folderUrl": "https://drive.google.com/drive/folders/1MsWlWPBXxBMvKDaeoQ_atiTldKz3ami3",
@@ -1032,6 +1040,7 @@ window.castMembers = [
   },
   {
     "id": "sofi",
+    "photoPosition": "top",
     "name": "صوفي",
     "category": "women",
     "folderUrl": "https://drive.google.com/drive/folders/1bees9avKUyAzUC-WSi_fSA2hCdfmxbSP",
@@ -1240,6 +1249,7 @@ window.castMembers = [
   },
   {
     "id": "registration-d37e0094-163e-4e31-a35b-05bd75f6c189",
+    "photoPosition": "top",
     "name": "احمد فايز",
     "category": "men",
     "folderUrl": "https://drive.google.com/drive/folders/1N5bbDRMUzHmgCkkVv9M1fMDyIlcSXsOJ",
@@ -1255,6 +1265,7 @@ window.castMembers = [
   },
   {
     "id": "registration-6ee33007-0ba7-4768-a6c4-e84abfa75bf0",
+    "photoPosition": "top",
     "name": "زياد فايز هادي",
     "category": "boys",
     "folderUrl": "https://drive.google.com/drive/folders/1xTC16KIPqNkhucreOF6GzbrRU3F1S5ZZ",
@@ -1409,8 +1420,8 @@ window.castMembers = [
     "name": "سعاد عبدالله",
     "category": "women",
     "folderUrl": "https://drive.google.com/drive/folders/1ajp0Zq6c0nQfHvd6QhXt9N5Sjazzsrq3",
-    "photoUrl": "https://drive.google.com/thumbnail?id=131lokywl47w-44vhk5PCLPqcWigfxwYO&sz=w1000",
-    "imageTitle": "صورة البروفايل",
+    "photoUrl": "",
+    "imageTitle": "",
     "age": "30",
     "height": "153",
     "weight": "49",
@@ -1424,8 +1435,8 @@ window.castMembers = [
     "name": "حنين عبدالله",
     "category": "women",
     "folderUrl": "https://drive.google.com/drive/folders/1DV9suw2ZjHH6IwG18VAmhu2X-s8dFD5w",
-    "photoUrl": "https://drive.google.com/thumbnail?id=1OuOOo_mFjLRedoAawXUU81jGXqIzsrOq&sz=w1000",
-    "imageTitle": "صورة البروفايل",
+    "photoUrl": "",
+    "imageTitle": "",
     "age": "28",
     "height": "154",
     "weight": "65",

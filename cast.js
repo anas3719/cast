@@ -261,6 +261,7 @@ function createMedia(member, isDriveLink) {
   if (member.photoUrl) {
     const image = document.createElement("img");
     image.src = getDisplayPhotoUrl(member.photoUrl);
+    if (member.photoPosition === "top") image.style.objectPosition = "center top";
     image.alt = `صورة ${member.name}`;
     image.loading = "lazy";
     image.referrerPolicy = "no-referrer";
