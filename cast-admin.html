@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="cast-admin.css?v=20260926-login" />
     <link rel="stylesheet" href="cast-registration.css?v=20261001" />
     <link rel="stylesheet" href="cast-editorial.css?v=20261208-2" />
-    <link rel="stylesheet" href="cast-admin-editorial.css?v=3" />
+    <link rel="stylesheet" href="cast-admin-editorial.css?v=4" />
   </head>
   <body class="cast-admin-editorial">
     <header class="admin-header">
@@ -212,10 +212,16 @@
               <i data-lucide="contact" aria-hidden="true"></i>
               <span>بيانات التسجيل الخاصة</span>
             </button>
-            <button id="delete-profile" class="button button-danger" type="button">
-              <i data-lucide="trash-2" aria-hidden="true"></i>
-              <span>حذف البروفايل</span>
-            </button>
+            <div class="profile-controls">
+              <button id="toggle-visibility" class="button button-secondary" type="button" hidden>
+                <i data-lucide="eye-off" aria-hidden="true"></i>
+                <span>إخفاء مؤقت</span>
+              </button>
+              <button id="delete-profile" class="button button-danger" type="button">
+                <i data-lucide="trash-2" aria-hidden="true"></i>
+                <span>حذف البروفايل</span>
+              </button>
+            </div>
             <div>
               <button id="cancel-edit" class="button button-ghost" type="button">إلغاء</button>
               <button class="button button-primary" type="submit">
@@ -417,6 +423,7 @@
         <span class="danger-icon"><i data-lucide="trash-2" aria-hidden="true"></i></span>
         <h2>حذف البروفايل؟</h2>
         <p id="delete-profile-name"></p>
+        <p>سيُحذف البروفايل من الدليل ولوحة الإدارة. لن تُحذف أعماله من Google Drive.</p>
         <div class="dialog-actions dialog-actions-centered">
           <button id="cancel-delete" class="button button-ghost" type="button">إلغاء</button>
           <button id="confirm-delete" class="button button-danger" type="button">حذف</button>
@@ -468,11 +475,11 @@
     <script src="cast-site-settings.js?v=20260824-hero1"></script>
     <script src="cast-categories.js?v=20260824-154500"></script>
     <script src="cast-admin-auth.js?v=20261117-123856"></script>
-    <script src="cast-admin.js?v=20261212-works"></script>
+    <script src="cast-admin.js?v=20261212-visibility"></script>
     <link rel="stylesheet" href="cast-profile-edits.css?v=20261115-3" />
     <script src="cast-profile-edits.js?v=20261115-4"></script>
     <script src="cast-registration-rules.js?v=20261111-review"></script>
-  <script src="cast-registrations.js?v=20261111-review"></script>
+  <script src="cast-registrations.js?v=20261212-restore"></script>
   <script src="cast-notifications.js?v=20261115-1"></script>
   </body>
 </html>

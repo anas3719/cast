@@ -5,7 +5,7 @@ const photographerCategory = photographerCategories.find((category) => category.
   href: "photographers.html",
   colors: { start: "#4a3820", end: "#251326", border: "#ffce60", text: "#fff8e8" },
 };
-const photographerSource = Array.isArray(window.photographers) ? window.photographers : [];
+const photographerSource = Array.isArray(window.photographers) ? window.photographers.filter(member => !member.hidden) : [];
 const photographersUseManualOrder = photographerSource.some((photographer) =>
   hasPhotographerOrder(photographer.displayOrder));
 const photographers = photographerSource

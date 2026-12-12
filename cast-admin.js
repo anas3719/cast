@@ -111,6 +111,7 @@
     profileCategory: document.querySelector("#profile-category"),
     profileFolder: document.querySelector("#profile-folder"),
     worksLink: document.querySelector("#works-link"),
+    visibility: document.querySelector("#toggle-visibility"),
     worksDialog: document.querySelector("#works-dialog"),
     worksUrl: document.querySelector("#works-url"),
     worksStatus: document.querySelector("#works-status"),
@@ -526,8 +527,10 @@
 
     const state = document.createElement("span");
     const complete = isComplete(member);
-    state.className = `profile-state${complete ? " is-complete" : ""}`;
-    state.textContent = complete ? "مكتمل" : "ناقص";
+    state.className = "profile-state";
+    state.classList.toggle("is-complete", complete && !member.hidden);
+    state.classList.toggle("is-hidden", member.hidden === true);
+    state.textContent = member.hidden ? "مخفي" : complete ? "مكتمل" : "ناقص";
 
     const dragHandle = document.createElement("button");
     dragHandle.type = "button";
@@ -642,6 +645,7 @@
     elements.profileName.value = member.name || "";
     elements.profileCategory.value = member.category || categoryDefinitions[0]?.key || "";
     elements.profileFolder.value = member.folderUrl || "";
+    updateVisibilityButton(member);
     elements.worksLink.hidden = !member.id || !window.castRegistrationRules?.driveFolder(member.folderUrl);
     elements.profilePhoto.value = member.photoUrl || "";
     elements.profileAge.value = member.age || "";
@@ -926,6 +930,29 @@
     },
   };
 
+  function updateVisibilityButton(member) {
+    const button = elements.visibility;
+    button.hidden = !member.id;
+    button.setAttribute("aria-pressed", String(member.hidden === true));
+    const icon = document.createElement("i");
+    icon.dataset.lucide = member.hidden ? "eye" : "eye-off";
+    button.firstElementChild.replaceWith(icon);
+    button.querySelector("span").textContent = member.hidden ? "إظهار في الدليل" : "إخفاء مؤقت";
+    initializeIcons();
+  }
+
+  async function toggleVisibility() {
+    const member = members.find(item => item.id === selectedId);
+    if (!member || isNewProfile || document.body.classList.contains("is-busy")) return;
+    if (formDirty || dataDirty) return showToast("احفظ التعديلات قبل تغيير الظهور", "error");
+    if (member.hidden) delete member.hidden;
+    else member.hidden = true;
+    updateVisibilityButton(member);
+    markDataDirty(member.hidden ? "جاري إخفاء البروفايل" : "جاري إظهار البروفايل");
+    renderProfiles();
+    await publishChanges();
+  }
+
   function requestDelete() {
     const member = members.find((item) => item.id === selectedId);
     if (!member) return;
@@ -967,7 +994,7 @@
   }
 
   function serializePhotographers(sourceMembers) {
-    const photographerKeys = ["id", "name", "folderUrl", "photoUrl", "displayOrder"];
+    const photographerKeys = ["id", "name", "folderUrl", "photoUrl", "displayOrder", "hidden"];
     const blocks = sourceMembers.map((member) => {
       const lines = photographerKeys
         .filter((key) => Object.prototype.hasOwnProperty.call(member, key))
@@ -1780,6 +1807,10 @@
         startGithubLogin();
         return;
       }
+      // Pin the parent before comparing catalogs so a concurrent private edit cannot be overwritten.
+      const ref = await githubRequest(
+        `/repos/${repository.owner}/${repository.name}/git/ref/heads/${repository.branch}`,
+      );
       const [remoteDataSource, remotePhotographersSource, remoteCategoriesSource, remoteAuthSource, remoteSiteSettingsSource] = await Promise.all([
         fetchGithubRaw("cast-data.js"),
         fetchGithubRaw("photographers-data.js"),
@@ -1812,9 +1843,6 @@
       const nextAuthSource = serializeAdminAuth(authConfig);
       const nextSiteSettingsSource = serializeSiteSettings(siteSettings);
       const version = createVersion();
-      const ref = await githubRequest(
-        `/repos/${repository.owner}/${repository.name}/git/ref/heads/${repository.branch}`,
-      );
       const currentCommit = await githubRequest(
         `/repos/${repository.owner}/${repository.name}/git/commits/${ref.object.sha}`,
       );
@@ -1983,6 +2011,7 @@
     elements.photoPlaceholder.hidden = false;
   });
   elements.deleteProfile.addEventListener("click", requestDelete);
+  elements.visibility.addEventListener("click", toggleVisibility);
   elements.cancelEdit.addEventListener("click", () => {
     if (!confirmDiscardForm()) return;
     formDirty = false;

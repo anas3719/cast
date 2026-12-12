@@ -73,6 +73,10 @@ html:has(.cast-admin-editorial) {
   color: var(--success);
 }
 
+.profile-controls { flex-wrap: wrap; }
+.profile-state.is-hidden { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+#toggle-visibility[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+
 .works-folder {
   display: flex;
   align-items: flex-end;

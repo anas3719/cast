@@ -11,6 +11,53 @@ const req = body => new Request('https://vmnkdbceyqudcxddvljx.supabase.co/functi
   method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
 });
 
+test('only the owner can undo a rejection, once per version, without publishing', async () => {
+  const {createRegistrationHandler}=await import('../lib/registration-handler.mjs');
+  const row={id:'12345678-1234-4123-8123-123456789abc',revision:2,status:'rejected'};
+  let race=false;
+  const db={from(table){
+    assert.equal(table,'cast_registrations');
+    const filters={};
+    let change;
+    return {
+      eq(key,value){filters[key]=value;return this;},
+      maybeSingle(){return {data:{...row}};},
+      update(value){change=value;return this;},
+      select(){
+        if (!change) return this;
+        assert.deepEqual(filters,{id:row.id,revision:row.revision,status:row.status});
+        if(race)return {data:[]};
+        Object.assign(row,change);
+        return {data:[{id:row.id}]};
+      }
+    };
+  }};
+  const handler=createRegistrationHandler({db,rules,
+    env:n=>({SUPABASE_URL:'https://vmnkdbceyqudcxddvljx.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'synthetic',REGISTRATION_OPEN:'true'})[n]||'',
+    fetcher:async url=>{assert(url.endsWith('/registration-owner'));return Response.json({authorized:true});}});
+  const call=async(action,revision=row.revision,auth=true)=>{
+    const request=req({action,id:row.id,revision});
+    if(auth) request.headers.set('Authorization','Bearer synthetic-owner');
+    return handler(request);
+  };
+  assert.equal((await call('restore',2,false)).status,401);
+  assert.equal((await call('restore',1)).status,409);
+  race=true;
+  assert.equal((await call('restore')).status,409);
+  race=false;
+  assert.deepEqual(await (await call('restore')).json(),{id:row.id,status:'pending'});
+  assert.equal(row.revision,3);
+  assert.equal((await call('restore')).status,409);
+  assert.equal((await call('reject')).status,200);
+  assert.equal(row.status,'rejected');
+  assert.equal((await call('restore',2)).status,409);
+  for(const status of ['approved','approving','expired','uploading']){
+    row.status=status;
+    assert.equal((await call('restore')).status,409);
+    assert.equal(row.status,status);
+  }
+});
+
 test('notification count is owner-only and contains no applicant details', async () => {
   const {createRegistrationHandler}=await import('../lib/registration-handler.mjs');
   const query={select(_fields,opts){assert.deepEqual(opts,{count:'exact',head:true});return query;},eq(k,v){assert.equal(k,'status');assert.equal(v,'pending');return Promise.resolve({count:7,data:null,error:null});}};

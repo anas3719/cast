@@ -232,6 +232,26 @@
     reject.hidden = reviewMode === 'profile';
     save.disabled = !['pending', 'approved'].includes(value.status);
     actions.append(save, approve, reject); form.append(actions); editor.append(form);
+    if (value.status === 'rejected') {
+      form.querySelectorAll('input,select,textarea').forEach(input => { input.disabled = true; });
+      const restore = make('button', 'تراجع عن الرفض', 'button button-primary');
+      restore.type = 'button';
+      actions.replaceChildren(restore);
+      restore.addEventListener('click', async () => {
+        if (writing || record !== value) return;
+        writing = true; restore.disabled = true;
+        try {
+          await request('restore', { id: value.id, revision: value.revision });
+          const current = await request('detail', { id: value.id });
+          render(current.record);
+          if (current.record.status === 'pending') status.textContent = 'عاد الطلب للمراجعة ولم يُنشر بعد.';
+        } catch (error) {
+          message.textContent = error.message + ' أعد فتح الطلب للتأكد من حالته.';
+          restore.disabled = false;
+        } finally { writing = false; }
+      });
+      return;
+    }
     if(value.status==='approving') {
       form.querySelectorAll('input,select,textarea').forEach(input=>{input.disabled=true;});
       queueRefresh(value);

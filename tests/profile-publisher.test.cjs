@@ -5,7 +5,7 @@ const {createProfilePublisher}=require('../lib/profile-publisher.cjs');
 const privateKey=generateKeyPairSync('rsa',{modulusLength:2048}).privateKey.export({type:'pkcs8',format:'pem'});
 const baseline={name:'شخص اختباري',age:'',height:'',weight:'',nationality:'',speaking:'',note:''};
 function setup({conflict=false,revoked=false,retry=false}={}){
-  const original={id:'test-only',category:'women',...baseline,photoUrl:'unchanged-photo',folderUrl:'unchanged-folder',displayOrder:4};
+  const original={id:'test-only',category:'women',...baseline,photoUrl:'unchanged-photo',folderUrl:'unchanged-folder',displayOrder:4,hidden:true};
   const saved=[],calls=[];let patches=0;
   const fetcher=async(url,options)=>{
     calls.push(url);

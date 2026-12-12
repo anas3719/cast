@@ -1,5 +1,5 @@
-const castMembers = Array.isArray(window.castMembers) ? window.castMembers : [];
-const photographers = Array.isArray(window.photographers) ? window.photographers : [];
+const castMembers = Array.isArray(window.castMembers) ? window.castMembers.filter(member => !member.hidden) : [];
+const photographers = Array.isArray(window.photographers) ? window.photographers.filter(member => !member.hidden) : [];
 const siteSettings = window.castSiteSettings && typeof window.castSiteSettings === "object"
   ? window.castSiteSettings
   : {};
