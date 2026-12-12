@@ -1,7 +1,7 @@
 (function(){
   'use strict';
   const endpoint='https://vmnkdbceyqudcxddvljx.supabase.co/functions/v1/cast-profile-edit';
-  const labels={name:'الاسم',age:'العمر',height:'الطول',weight:'الوزن',nationality:'الجنسية',speaking:'التحدث',note:'ملاحظة'};
+  const labels={name:'الاسم',age:'العمر',height:'الطول',weight:'الوزن',nationality:'الجنسية',speaking:'التحدث',ugc:'خبرة في تصوير إعلانات UGC',note:'ملاحظة'};
   const pick=(m,simple)=>Object.fromEntries((simple?['name']:Object.keys(labels)).map(k=>[k,String(m[k]||'')]));
   async function request(action,body={},token){
     let response;
@@ -32,7 +32,8 @@
           if(!Object.hasOwn(data.fields,key))continue;
           const value=data.fields[key];
           const label=make('label',null,'field'+(['name','note'].includes(key)?' registration-wide':''));label.append(make('span',labels[key]));
-          const input=make(key==='speaking'?'select':key==='note'?'textarea':'input');input.name=key;
+          const input=make(['speaking','ugc'].includes(key)?'select':key==='note'?'textarea':'input');input.name=key;
+          if(key==='ugc')for(const [v,t] of [['','غير محدد'],['yes','نعم'],['no','لا']]){const o=make('option',t);o.value=v;input.append(o);}
           if(key==='speaking')for(const v of ['','متحدث','متحدثة','غير متحدث','غير متحدثة']){const o=make('option',v||'يضاف لاحقًا');o.value=v;input.append(o);}
           else {input.maxLength=key==='note'?1000:120;if(['age','height','weight'].includes(key))input.inputMode='decimal';}
           input.value=value;if(key==='name')input.required=true;label.append(input);grid.append(label);

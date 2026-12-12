@@ -1,7 +1,7 @@
-const {common,json,session,seal,unseal,ORIGIN}=require('../lib/admin-auth.cjs');
+const {common,json,session,seal,unseal,castSite,ORIGIN}=require('../lib/admin-auth.cjs');
 module.exports=async(req,res)=>{
   if(!common(req,res))return;
-  if(req.method!=='POST'||req.headers.origin!==ORIGIN)return json(res,403,{message:'Forbidden'});
+  if(req.method!=='POST'||!castSite(req.headers.origin))return json(res,403,{message:'Forbidden'});
   const body=req.body;
   if(!body || Buffer.byteLength(JSON.stringify(body))>8192 || !/^[A-Za-z0-9_-]{1,120}$/.test(body.profileId||''))return json(res,400,{message:'Invalid request'});
   try{

@@ -1,8 +1,8 @@
-const { ORIGIN, OWNER_ID, common, json, session, github } = require('../lib/admin-auth.cjs');
+const { castSite, OWNER_ID, common, json, session, github } = require('../lib/admin-auth.cjs');
 
 module.exports = async (req, res) => {
   if (!common(req, res)) return;
-  if (req.method !== 'POST' || req.headers.origin !== ORIGIN) {
+  if (req.method !== 'POST' || !castSite(req.headers.origin)) {
     return json(res, 403, { authorized: false });
   }
   let user;

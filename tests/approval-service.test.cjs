@@ -31,6 +31,44 @@ test('catalog parser rejects execution, duplicate keys and prototype pollution w
   for(const source of ['window.castMembers=alert(1);','window.castMembers=[{id:"x",photoUrl:fetch("x")}];',
     'window.castMembers=[{id:"x",__proto__:{}}];','window.castMembers=[{id:"x",id:"y"}];','window.castMembers=[];alert(1);'])assert.throws(()=>readCatalog(source));
 });
+
+test('automatic broker verifies its one-use proof before opening Drive, and detects an existing hidden folder',async()=>{
+  const {ROOT,CATEGORIES}=require('../lib/drive-destinations.cjs');
+  const {createHash}=require('node:crypto');
+  const token='a'.repeat(64), candidate=plan();
+  const connection=await protect({scope:'https://www.googleapis.com/auth/drive.file',access_token:'private-access',refresh_token:'private-refresh-token'});
+  let approved=false,duplicate=true,installations=0,allocations=0;
+  const service=createApprovalService({makeClient,installation:async()=>{
+    installations++;return async path=>{
+      const photographer=path.includes('photographers');
+      const rows=photographer&&duplicate?[{id:'older',folderUrl:candidate.profile.folderUrl,hidden:true}]:[];
+      return Response.json({content:Buffer.from('window.'+(photographer?'photographers':'castMembers')+'='+JSON.stringify(rows)+';').toString('base64')});
+    };
+  },fetcher:async(url,opts)=>{
+    if(url.includes('supabase.co')){
+      const submitted=JSON.parse(opts.body);
+      assert.equal(submitted.action,'auto-proof');
+      assert.equal(submitted.token,token);
+      assert.equal(submitted.hash,createHash('sha256').update(payload).digest('hex'));
+      if(!approved)return Response.json({valid:false},{status:401});
+      approved=false;return Response.json({valid:true});
+    }
+    if(url.includes('generateIds')){allocations++;return Response.json({ids:Array.from({length:19},(_,i)=>'allocated-file-'+i)});}
+    const id=new URL(url).pathname.split('/').at(-1);
+    return Response.json({id,mimeType:'application/vnd.google-apps.folder',trashed:false,
+      parents:id===ROOT?[]:[ROOT],capabilities:{canAddChildren:true}});
+  }});
+  let payload=JSON.stringify({action:'allocate',requestId,folderUrl:candidate.profile.folderUrl,connection});
+  const req={headers:{origin:'https://cast.anasomar.sa'}},call=()=>service.automatic(req,{payload,token});
+  await assert.rejects(call(),{code:'connection'});assert.equal(installations,0);
+  approved=true;await assert.rejects(call(),{code:'duplicate'});assert.equal(allocations,0);
+  duplicate=false;approved=true;assert.equal((await call()).ids.length,19);
+  await assert.rejects(call(),{code:'connection'});assert.equal(allocations,1);
+  payload=JSON.stringify({action:'authorize',requestId,folderUrl:candidate.profile.folderUrl,connection,
+    plan:{...candidate,rootId:ROOT,categories:CATEGORIES,profile:{...candidate.profile,ugc:'yes'}}});
+  approved=true;const credentials=await unseal((await call()).grant,'cast-approval-job');
+  assert.equal(credentials.automatic,true);assert.equal(credentials.owner,undefined);assert.equal(credentials.plan.profile.ugc,'yes');
+});
 test('new profiles follow permanent first profiles, preserve other fields, edits do not reorder',()=>{
   const source='window.castMembers = '+JSON.stringify([{id:'old',category:'men',name:'Existing',displayOrder:2,note:'keep'},
     {id:'anas-omar',category:'men',displayOrder:1},{id:'walaa',category:'women',displayOrder:1}])+';';
@@ -42,6 +80,40 @@ test('new profiles follow permanent first profiles, preserve other fields, edits
   const edited=readCatalog(updateCatalog(updateCatalog(source,plan().profile),{...plan().profile,name:'Edited'})).members;
   assert.equal(edited.find(x=>x.name==='Edited').displayOrder,2);
   assert.throws(()=>updateCatalog(source,{...plan().profile,whatsapp:'+966500000000'}));
+});
+
+test('automatic publication uses the pinned catalog revision, retains visibility and refuses a new collision',async()=>{
+  const value=plan();value.profile.ugc='no';
+  const token=await seal({plan:value,automatic:true},'cast-approval-job','24h');
+  let duplicate=true,writes=0;const blobs=[];
+  const service=createApprovalService({githubCall:()=>assert.fail('owner session should not be used'),
+    installation:async()=>async(path,opts={})=>{
+      if(path.endsWith('/git/ref/heads/main'))return Response.json({object:{sha:commit}});
+      if(path.includes('/contents/')){
+        assert(path.endsWith('?ref='+commit));
+        let source='<script src="cast-data.js?v=old"></script>';
+        if(path.includes('cast-data.js?')){
+          const rows=[{id:'preserve',hidden:true,name:'unchanged'}];
+          if(duplicate)rows.push({id:'already-published',folderUrl:value.profile.folderUrl});
+          source='window.castMembers='+JSON.stringify(rows)+';';
+        }
+        if(path.includes('photographers-data.js?'))source='window.photographers=[];';
+        return Response.json({content:Buffer.from(source).toString('base64')});
+      }
+      if(path.includes('/git/commits/'))return Response.json({tree:{sha:'b'.repeat(40)}});
+      if(path.endsWith('/git/blobs'))blobs.push(Buffer.from(JSON.parse(opts.body).content,'base64').toString());
+      if(path.endsWith('/git/refs/heads/main')){
+        assert.equal(JSON.parse(opts.body).force,false);writes++;
+      }
+      return Response.json({sha:'c'.repeat(40)});
+    }});
+  await assert.rejects(service.step({action:'publish',grant:token}),{code:'conflict'});assert.equal(blobs.length,0);
+  duplicate=false;assert.equal((await service.step({action:'publish',grant:token})).commit,'c'.repeat(40));
+  assert.equal(writes,1);
+  const saved=readCatalog(blobs[0]).members;
+  assert.equal(saved.find(m=>m.id==='preserve').hidden,true);
+  assert.equal(saved.find(m=>m.id===value.profile.id).ugc,'no');
+  assert(!blobs[0].includes('whatsapp'));
 });
 test('new approvals lead every category with only Anas pinned; retries and edits preserve the order',()=>{
   for (const category of ['men','women','boys','girls','seniorMen','seniorWomen']) {
@@ -283,7 +355,7 @@ test('publication updates catalog and HTML cache versions atomically and retries
 });
 test('approval is not live until deployed public fields match; no contact is fetched',async()=>{
   let deployed=false;
-  const service=createApprovalService({fetcher:async (url,options)=>{
+  const service=createApprovalService({publicOrigin:'https://cast.anasomar.sa',fetcher:async (url,options)=>{
     assert.equal(url,`https://cast.anasomar.sa/cast-data.js?approved=${commit}`);
     assert.equal(options.redirect,'error');
     return new Response('window.castMembers='+JSON.stringify(deployed?[plan().profile]:[])+';');

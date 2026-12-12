@@ -179,6 +179,7 @@
     const form = make('form', undefined, 'registration-review-form');
     form.noValidate = true;
     form.append(make('h3', value.profile.name), make('p', statuses[value.status] || value.status));
+    if (value.duplicate) form.append(make('p', 'طلب مكرر: طابق رقم جوال أو مجلد أعمال مسجلًا.', 'registration-error'));
     if(value.status==='approving') {
       const phases=['تجهيز مجلد الدرايف','نقل الأعمال','تجهيز روابط الأعمال','نشر البروفايل','بانتظار ظهور البروفايل على الموقع'];
       form.append(make('p',value.approval?.status==='needs_owner'?'يلزم استكمال النشر من حساب الإدارة':phases[value.approval?.phase||0]));
@@ -191,6 +192,7 @@
     inputField(grid, 'weight', 'الوزن', value.profile.weight);
     inputField(grid, 'nationality', 'الجنسية (اختياري)', value.profile.nationality);
     inputField(grid, 'speaking', 'التحدث', value.profile.speaking, [['yes', 'متحدث / متحدثة'], ['no', 'غير متحدث / غير متحدثة']]);
+    inputField(grid, 'ugc', 'خبرة في تصوير إعلانات UGC', value.profile.ugc, [['', 'غير محدد'], ['yes', 'نعم'], ['no', 'لا']]);
     const privateLabel = make('div', undefined, 'registration-wide registration-private-label');
     inputField(privateLabel, 'whatsapp', 'رقم الواتساب: خاص بالإدارة', value.privateContact.whatsapp);
     grid.append(privateLabel); form.append(grid);
@@ -337,7 +339,8 @@
       for (const item of records) {
         const button = make('button'); button.type = 'button'; button.dataset.id = item.id;
         button.setAttribute('aria-pressed', 'false');
-        button.append(make('strong', item.name), make('small', (rules.categories[item.category] || '') + ' · ' + statuses[item.status]));
+        button.append(make('strong', item.name), make('small', (rules.categories[item.category] || '') + ' · ' + statuses[item.status]
+          + (item.duplicate_review ? ' · طلب مكرر' : '')));
         button.addEventListener('click', async () => {
           if (!leave()) return;
           const selected = ++epoch; status.textContent = 'جاري تحميل الطلب';

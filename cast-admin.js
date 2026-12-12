@@ -121,6 +121,7 @@
     profileWeight: document.querySelector("#profile-weight"),
     profileNationality: document.querySelector("#profile-nationality"),
     profileSpeaking: document.querySelector("#profile-speaking"),
+    profileUgc: document.querySelector("#profile-ugc"),
     profileNote: document.querySelector("#profile-note"),
     deleteProfile: document.querySelector("#delete-profile"),
     cancelEdit: document.querySelector("#cancel-edit"),
@@ -653,6 +654,7 @@
     elements.profileWeight.value = member.weight || "";
     elements.profileNationality.value = member.nationality || "";
     elements.profileSpeaking.value = member.speaking || "";
+    elements.profileUgc.value = member.ugc || "";
     elements.profileNote.value = member.note || "";
     updateCategoryForm();
     updatePhotoPreview();
@@ -753,6 +755,7 @@
       weight: elements.profileWeight.value.trim(),
       nationality: elements.profileNationality.value.trim(),
       speaking: elements.profileSpeaking.value,
+      ugc: isSimpleCategory(elements.profileCategory.value) ? "" : elements.profileUgc.value,
       note: elements.profileNote.value.trim(),
     };
   }
@@ -915,7 +918,7 @@
       if (formDirty || dataDirty) throw new Error('احفظ تعديلاتك الحالية قبل اعتماد طلب آخر.');
       const member = members.find(m => m.id === id);
       if (!member) throw new Error('لم يعد البروفايل موجودًا.');
-      const allowed = isSimpleCategory(member.category) ? ['name'] : ['name','age','height','weight','nationality','speaking','note'];
+      const allowed = isSimpleCategory(member.category) ? ['name'] : ['name','age','height','weight','nationality','speaking','ugc','note'];
       if (Object.keys(fields).some(k => !allowed.includes(k))) throw new Error('خانات التعديل غير صحيحة.');
       const changes = Object.fromEntries(Object.entries(fields).filter(([k,v]) => v !== baseline[k]));
       for (const [k,v] of Object.entries(changes)) {

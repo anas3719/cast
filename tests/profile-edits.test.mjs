@@ -29,13 +29,21 @@ test('only editable fields allowed, including Arabic numeric input',()=>{
   assert.deepEqual(normalizeFields({name:'مصورة'},true),{name:'مصورة'});
   assert.throws(()=>normalizeFields({...fields},true));
 });
+test('UGC preserves unknown and only accepts explicit yes or no on full profiles',()=>{
+  assert.equal(normalizeFields(fields).ugc,'');
+  assert.equal(normalizeFields({...fields,ugc:'yes'}).ugc,'yes');
+  assert.equal(normalizeFields({...fields,ugc:'no'}).ugc,'no');
+  assert.throws(()=>normalizeFields({...fields,ugc:'true'}),{status:400});
+  assert.throws(()=>normalizeFields({name:'Synthetic',ugc:'yes'},true),{status:400});
+});
+
 test('owner creates one scoped link and anonymous requests cannot create or list',async()=>{
   const {rows,call}=setup();
   assert.equal((await call('create',{profileId:'badrya',fields},'attacker')).status,401);
   assert.equal((await call('list',{},'attacker')).status,401);
   const r=await call('create',{profileId:'badrya',fields});assert.equal(r.status,200);
   const token=r.body.url.split('#')[1];assert.match(token,/^[a-f0-9]{64}$/);assert.notEqual(rows[0].token_hash,token);
-  const loaded=await call('load',{},token);assert.deepEqual(loaded.body,{fields,simple:false,pending:false});
+  const loaded=await call('load',{},token);assert.deepEqual(loaded.body,{fields:{...fields,ugc:''},simple:false,pending:false});
   assert.equal((await call('load',{},'a'.repeat(64))).status,401);
   assert.equal((await call('load',{},token,'https://evil.example')).status,403);
 });

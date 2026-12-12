@@ -1,7 +1,7 @@
-const { common, json, session, github, allowed, ORIGIN } = require('../lib/admin-auth.cjs');
+const { common, json, session, github, allowed, castSite } = require('../lib/admin-auth.cjs');
 module.exports = async (req, res) => {
   if (!common(req, res)) return;
-  if (req.method !== 'POST' || req.headers.origin !== ORIGIN) return json(res, 403, { message: 'Forbidden' });
+  if (req.method !== 'POST' || !castSite(req.headers.origin)) return json(res, 403, { message: 'Forbidden' });
   let user;
   try { user = await session(req); } catch { return json(res, 401, { message: 'Sign in required' }); }
   if (user.accessExpires <= Date.now()) return json(res, 401, { message: 'Session refresh required' });

@@ -11,7 +11,7 @@
   });
   const publicFields = Object.freeze([
     "id", "name", "category", "folderUrl", "photoUrl", "imageTitle",
-    "age", "height", "weight", "nationality", "speaking",
+    "age", "height", "weight", "nationality", "speaking", "ugc",
   ]);
   const imageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]);
   const videoTypes = new Set(["video/mp4", "video/quicktime", "video/webm"]);
@@ -75,6 +75,10 @@
     if (!Number.isFinite(profile.weight) || profile.weight <= 0 || profile.weight > 300) errors.weight = "أدخل الوزن بالكيلوجرام";
     if (profile.nationality.length > 80) errors.nationality = "الجنسية أطول من الحد المسموح";
     if (!["yes", "no"].includes(profile.speaking)) errors.speaking = "حدد متحدث أو غير متحدث";
+    if (input.ugc !== undefined && input.ugc !== "") {
+      if (["yes", "no"].includes(input.ugc)) profile.ugc = input.ugc;
+      else errors.ugc = "اختر نعم أو لا";
+    }
     const whatsapp = phone(input.whatsapp);
     if (!whatsapp) errors.whatsapp = "أدخل رقم واتساب صحيحًا؛ السعودي يبدأ بـ 05، ولغير السعودي أضف مفتاح الدولة";
     const mode = input.worksMode;
@@ -151,6 +155,7 @@
       folderUrl, photoUrl: "https://drive.google.com/thumbnail?id=" + photoId + "&sz=w1000",
       imageTitle: "صورة البروفايل", age: String(number(profile.age)), height: String(number(profile.height)),
       weight: String(number(profile.weight)), nationality: String(profile.nationality || "").trim(), speaking,
+      ...(["yes", "no"].includes(profile.ugc) ? { ugc: profile.ugc } : {}),
     };
   }
 

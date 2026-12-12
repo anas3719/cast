@@ -120,8 +120,21 @@ test('pending, unverified and invalid records cannot be published', () => {
   assert.throws(() => rules.publicProfile(invalid, media));
 });
 
+test('UGC accepts explicit responses without inventing an answer for existing registrations', () => {
+  const original = request();
+  const media = {folderUrl:'https://drive.google.com/drive/folders/abcdefghijk',photoId:'abcdefghijk'};
+  assert.equal(Object.hasOwn(rules.publicProfile(original,media),'ugc'),false);
+  for (const value of ['yes','no']) {
+    original.profile.ugc=value;
+    assert.equal(rules.publicProfile(original,media).ugc,value);
+  }
+  original.profile.ugc='wrong';
+  assert.throws(()=>rules.publicProfile(original,media));
+});
+
 test('approved public data never contains WhatsApp, private fields or upload credentials', () => {
   const value = request();
+  value.profile.ugc = 'no';
   value.profile.whatsapp = '+966599000000';
   value.profile.uploadToken = 'synthetic-upload-token';
   value.ownerNotes = 'PRIVATE-NOTES';
@@ -130,6 +143,7 @@ test('approved public data never contains WhatsApp, private fields or upload cre
     folderUrl: 'https://drive.google.com/drive/folders/abcdefghijk', photoId: 'abcdefghijk',
   });
   assert.deepEqual(Object.keys(result).sort(), [...rules.publicFields].sort());
+  assert.equal(result.ugc, 'no');
   const serialized = JSON.stringify(result);
   for (const secret of ['+966599000000', 'whatsapp', 'uploadToken', 'PRIVATE-NOTES', 'PRIVATE-SIGNED-URL']) {
     assert.equal(serialized.includes(secret), false, secret);

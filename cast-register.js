@@ -60,8 +60,9 @@
   function fields() {
     const data = new FormData(form);
     // Challenge tokens rotate independently of the applicant's retry identity.
-    return Object.fromEntries(['name', 'gender', 'age', 'height', 'weight', 'nationality',
-      'speaking', 'whatsapp', 'worksMode', 'folderUrl'].map(key => [key, data.get(key) || '']));
+    const input = Object.fromEntries(['name', 'gender', 'age', 'height', 'weight', 'nationality',
+      'speaking', 'ugc', 'whatsapp', 'worksMode', 'folderUrl'].map(key => [key, data.get(key) || '']));
+    return { ...input, autoConsent: data.get('autoConsent') === 'on' };
   }
   function selection() {
     const data = fields();
@@ -185,6 +186,8 @@
       { imageBytes: 2 * 1024 ** 3, videoBytes: 2 * 1024 ** 3 });
     if (!portrait.files[0]) attachments.errors.portrait = 'أرفق صورة البروفايل';
     const errors = { ...validated.errors, ...attachments.errors };
+    if (!selected.data.ugc) errors.ugc = 'اختر نعم أو لا';
+    if (selected.data.autoConsent !== true) errors.autoConsent = 'أكد موافقتك قبل الإرسال';
     showErrors(errors);
     if (Object.keys(errors).length) {
       form.querySelector('[aria-invalid=true]')?.focus();
@@ -201,7 +204,7 @@
     try {
       if (attempt.created) {
         const existing = await request('receipt', { id: attempt.id }, attempt.ticket);
-        if (existing.status === 'pending') { receipt(existing); return; }
+        if (['pending','approving','approved'].includes(existing.status)) { receipt(existing); return; }
       } else {
         if (!challenge) throw new Error('أكمل التحقق الأمني أولًا.');
         await request('create', { id: attempt.id, ticket: attempt.ticket, challenge,

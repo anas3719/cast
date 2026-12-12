@@ -1,0 +1,12 @@
+{
+  "legacy": {
+    "origin": "https://anas3719.github.io",
+    "basePath": "/cast/",
+    "hostname": "anas3719.github.io"
+  },
+  "custom": {
+    "origin": "https://cast.anasomar.sa",
+    "basePath": "/",
+    "hostname": "cast.anasomar.sa"
+  }
+}

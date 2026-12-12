@@ -342,6 +342,7 @@ function createCastCard(member) {
       createInfoItem("الوزن", member.weight),
       createInfoItem("الجنسية", member.nationality),
       createInfoItem("متحدث/غير متحدث", member.speaking),
+      createInfoItem("UGC", member.ugc === "yes" ? "نعم" : member.ugc === "no" ? "لا" : "", "غير محدد"),
       createInfoItem("ملاحظة", member.note, ""),
     );
     body.append(infoList);

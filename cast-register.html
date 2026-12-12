@@ -32,6 +32,7 @@
           <label class="field"><span>الوزن</span><input name="weight" inputmode="decimal" required aria-describedby="error-weight" /><small id="error-weight" class="registration-error"></small></label>
           <label class="field"><span>الجنسية</span><input name="nationality" maxlength="80" aria-describedby="error-nationality" /><small id="error-nationality" class="registration-error"></small></label>
           <fieldset class="registration-options" aria-describedby="error-speaking"><legend>التحدث</legend><label><input type="radio" name="speaking" value="yes" required />متحدث / متحدثة</label><label><input type="radio" name="speaking" value="no" />غير متحدث / غير متحدثة</label><small id="error-speaking" class="registration-error"></small></fieldset>
+          <label class="field registration-wide"><span>هل لديك خبرة ومعرفة في تصوير إعلانات UGC؟</span><select name="ugc" required aria-describedby="error-ugc"><option value="">اختر الإجابة</option><option value="yes">نعم</option><option value="no">لا</option></select><small id="error-ugc" class="registration-error"></small></label>
           <label class="field registration-wide"><span>رقم الواتساب</span><input name="whatsapp" type="tel" dir="ltr" autocomplete="tel" placeholder="05xxxxxxxx / +9665xxxxxxxx" required aria-describedby="phone-privacy error-whatsapp" /><small id="phone-privacy">للتواصل الخاص مع الإدارة فقط، لا يظهر للعملاء.</small><small id="error-whatsapp" class="registration-error"></small></label>
         </div>
       </section>
@@ -49,16 +50,18 @@
         <label id="drive-works" class="field" hidden><span>رابط مجلد الأعمال في Google Drive</span><input name="folderUrl" type="url" dir="ltr" placeholder="https://drive.google.com/drive/folders/…" aria-describedby="drive-count error-folderUrl" /><small id="drive-count">مجلد متاح للمشاهدة، يضم صورك وأعمالك.</small><small id="error-folderUrl" class="registration-error"></small></label>
       </section>
       <div id="security-challenge"></div>
-      <p class="registration-notice">بإرسال الطلب، تتيح للإدارة مراجعة بياناتك وصورتك وأعمالك، ونشر البروفايل والأعمال بعد الاعتماد. رقم الواتساب خاص بالإدارة. <a href="cast-privacy.html">الخصوصية</a></p>
+      <label class="registration-options"><input type="checkbox" name="autoConsent" aria-describedby="error-autoConsent" required /> <span>أوافق على نشر بروفايلي وصورتي وأعمالي في دليل الكاست، تلقائيًا أو بعد المراجعة.</span></label>
+      <small id="error-autoConsent" class="registration-error"></small>
+      <p class="registration-notice">رقم الواتساب خاص بالإدارة ولا يظهر للعملاء. <a href="cast-privacy.html">الخصوصية</a></p>
       <div class="registration-progress" hidden><label for="upload-progress" id="progress-label">رفع المرفقات</label><progress id="upload-progress" max="100" value="0"></progress></div>
       <div id="submission-error" class="registration-error" role="alert" tabindex="-1"></div>
       <div class="registration-actions"><button id="submit-registration" type="submit" class="button button-primary" disabled><i data-lucide="send" aria-hidden="true"></i><span>إرسال الطلب</span></button><button id="cancel-upload" type="button" class="button button-secondary" hidden>إيقاف الرفع</button></div>
     </form>
-    <section id="registration-receipt" class="registration-receipt" hidden tabindex="-1"><i data-lucide="circle-check" aria-hidden="true"></i><h2>تم استلام طلبك</h2><p>طلبك بانتظار مراجعة الإدارة، ولم يُنشر بعد.</p><p>رقم الطلب: <bdi id="receipt-number"></bdi></p></section>
+    <section id="registration-receipt" class="registration-receipt" hidden tabindex="-1"><i data-lucide="circle-check" aria-hidden="true"></i><h2>تم استلام طلبك</h2><p>يُنشر البروفايل بعد اكتمال التحقق. بعض الطلبات تحتاج مراجعة الإدارة.</p><p>رقم الطلب: <bdi id="receipt-number"></bdi></p></section>
   </main>
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script src="vendor/tus.min.js"></script>
-  <script src="cast-registration-rules.js?v=20261111-review"></script>
-  <script src="cast-register.js?v=20261009-upload4"></script>
+  <script src="cast-registration-rules.js?v=20261212-ugc"></script>
+  <script src="cast-register.js?v=20261212-ugc"></script>
 </body>
 </html>

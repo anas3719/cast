@@ -355,7 +355,7 @@ test('registration retry identity excludes rotating challenge fields and preserv
   const fieldsFunction = wrapper.body.body.find(node => node.type === 'FunctionDeclaration' && node.id.name === 'fields');
   let challenge = 'first-proof';
   const applicant = { name: 'Synthetic', gender: 'female', age: '50', height: '170', weight: '70', nationality: '',
-    speaking: 'no', whatsapp: '+12025550123', worksMode: 'drive', folderUrl: 'https://drive.google.com/drive/folders/SyntheticFolderOnly123' };
+    speaking: 'no', ugc: 'yes', whatsapp: '+12025550123', worksMode: 'drive', folderUrl: 'https://drive.google.com/drive/folders/SyntheticFolderOnly123' };
   class FormData {
     constructor() { this.values = { ...applicant, 'cf-turnstile-response': challenge, injected: 'not-an-applicant-field' }; }
     get(key) { return this.values[key] ?? null; }
@@ -364,5 +364,5 @@ test('registration retry identity excludes rotating challenge fields and preserv
   const read = vm.runInNewContext('(' + source.slice(fieldsFunction.start, fieldsFunction.end) + ')', { FormData, form: {} });
   const first = JSON.stringify(read()); challenge = 'renewed-proof';
   assert.equal(JSON.stringify(read()), first);
-  assert.deepEqual(JSON.parse(first), applicant);
+  assert.deepEqual(JSON.parse(first), {...applicant,autoConsent:false});
 });

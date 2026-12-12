@@ -100,7 +100,7 @@ test('queued files are signed just in time, completed files are skipped, and los
   const context = helpers({form: {addEventListener: (_, callback) => {listener = callback;}, querySelector: () => null},
     busy:false,open:true,stopped:false,attempt:null,activeUpload:null,progress:{value:0},challenge:'synthetic',
     errorBox:{textContent:'',focus(){}},portrait:{files:[files[0]]},
-    selection:() => ({data:{worksMode:'upload'},chosen:files,manifest:files}),
+    selection:() => ({data:{worksMode:'upload',ugc:'yes',autoConsent:true},chosen:files,manifest:files}),
     rules:{validate:()=>({errors:{}}),validateAttachments:()=>({errors:{}})},
     showErrors(){},setBusy(){},resetChallenge(){},document:{querySelector:()=>({textContent:''})},
     receipt: data => {submitted.push(data);},
