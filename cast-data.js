@@ -338,13 +338,14 @@ window.castMembers = [
     "folderUrl": "https://drive.google.com/drive/folders/1lLNOlC9xi-Sgwc_yWb-T8c6MHUhVxLbI",
     "photoUrl": "https://drive.google.com/thumbnail?id=1YLLxpHIPHNO9KbB5MszkfldgfQyAJXgJ&sz=w1000",
     "imageTitle": "IMG-20251222-WA0048.jpg",
-    "age": "",
-    "height": "",
-    "weight": "",
-    "nationality": "",
-    "speaking": "",
+    "age": "26",
+    "height": "160",
+    "weight": "57",
+    "nationality": "سعوديه",
+    "speaking": "متحدثة",
     "displayOrder": 26,
-    "note": ""
+    "note": "",
+    "ugc": "yes"
   },
   {
     "id": "khalid",
