@@ -110,6 +110,10 @@
     profileName: document.querySelector("#profile-name"),
     profileCategory: document.querySelector("#profile-category"),
     profileFolder: document.querySelector("#profile-folder"),
+    worksLink: document.querySelector("#works-link"),
+    worksDialog: document.querySelector("#works-dialog"),
+    worksUrl: document.querySelector("#works-url"),
+    worksStatus: document.querySelector("#works-status"),
     profilePhoto: document.querySelector("#profile-photo"),
     profileAge: document.querySelector("#profile-age"),
     profileHeight: document.querySelector("#profile-height"),
@@ -638,6 +642,7 @@
     elements.profileName.value = member.name || "";
     elements.profileCategory.value = member.category || categoryDefinitions[0]?.key || "";
     elements.profileFolder.value = member.folderUrl || "";
+    elements.worksLink.hidden = !member.id || !window.castRegistrationRules?.driveFolder(member.folderUrl);
     elements.profilePhoto.value = member.photoUrl || "";
     elements.profileAge.value = member.age || "";
     elements.profileHeight.value = member.height || "";
@@ -651,6 +656,43 @@
     formDirty = false;
     elements.publishChanges.disabled = !dataDirty;
     window.dispatchEvent(new CustomEvent('cast:profile-selected', {detail:{id:member.id || null}}));
+  }
+
+  async function openWorksLink() {
+    const member = members.find(item => item.id === selectedId);
+    const { driveFolder } = window.castRegistrationRules;
+    const url = member && driveFolder(member.folderUrl);
+    if (!url || isNewProfile) return;
+    if (formDirty || dataDirty) return showToast("احفظ التعديلات قبل مشاركة المجلد", "error");
+    if (members.some(item => item !== member && driveFolder(item.folderUrl) === url)) {
+      return showToast("هذا المجلد مرتبط بأكثر من بروفايل. حدّد مجلدًا مستقلًا أولًا.", "error");
+    }
+
+    // A Drive URL identifies a folder, not an editor. Google manages access by account.
+    if (elements.worksLink.getAttribute("aria-busy") === "true") return;
+    elements.worksLink.setAttribute("aria-busy", "true");
+    try {
+      const response = await fetch("lib/drive-destinations.json", { redirect: "error", signal: AbortSignal.timeout(10000) });
+      if (!response.ok) throw new Error();
+      const { root, categories, legacyCategories } = await response.json();
+      if (!root || !categories || !legacyCategories) throw new Error();
+      const reserved = [root, ...Object.values(categories), ...Object.values(legacyCategories)];
+      if (reserved.includes(url.split("/").pop())) {
+        return showToast("هذا مجلد عام للكاست أو لأحد الأقسام، وليس مجلد شخص.", "error");
+      }
+      if (member !== members.find(item => item.id === selectedId) || formDirty || dataDirty || document.querySelector("dialog[open]")) return;
+      const key = new URL(member.folderUrl).searchParams.get("resourcekey");
+      const link = key ? url + "?resourcekey=" + encodeURIComponent(key) : url;
+      document.querySelector("#works-name").textContent = member.name;
+      document.querySelector("#works-open").href = link;
+      elements.worksUrl.value = link;
+      elements.worksStatus.textContent = "";
+      elements.worksDialog.showModal();
+    } catch {
+      showToast("تعذّر التحقق من مجلد الأعمال. حاول مرة أخرى.", "error");
+    } finally {
+      elements.worksLink.removeAttribute("aria-busy");
+    }
   }
 
   function confirmDiscardForm() {
@@ -1908,6 +1950,18 @@
   elements.profileSearch.addEventListener("input", renderProfiles);
   elements.categoryFilter.addEventListener("change", renderProfiles);
   elements.addProfile.addEventListener("click", startNewProfile);
+  elements.worksLink.addEventListener("click", openWorksLink);
+  document.querySelector("#works-copy").addEventListener("click", async () => {
+    const link = elements.worksUrl.value;
+    try {
+      await navigator.clipboard.writeText(link);
+      if (link === elements.worksUrl.value) elements.worksStatus.textContent = "تم نسخ رابط المجلد";
+    } catch {
+      if (!elements.worksDialog.open || link !== elements.worksUrl.value) return;
+      elements.worksUrl.select();
+      elements.worksStatus.textContent = "انسخ الرابط المحدد يدويًا";
+    }
+  });
   document.querySelector('#registration-private-profile')?.addEventListener('click', () => {
     if (!selectedId || !confirmDiscardForm()) return;
     if (formDirty) fillForm(members.find(member => member.id === selectedId));

@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="cast-admin.css?v=20260926-login" />
     <link rel="stylesheet" href="cast-registration.css?v=20261001" />
     <link rel="stylesheet" href="cast-editorial.css?v=20261208-2" />
-    <link rel="stylesheet" href="cast-admin-editorial.css?v=2" />
+    <link rel="stylesheet" href="cast-admin-editorial.css?v=3" />
   </head>
   <body class="cast-admin-editorial">
     <header class="admin-header">
@@ -158,10 +158,16 @@
                 </select>
               </label>
 
-              <label class="field field-wide">
-                <span>رابط مجلد الأعمال</span>
-                <input id="profile-folder" name="folder" type="url" inputmode="url" placeholder="رابط مجلد Google Drive" required />
-              </label>
+              <div class="field-wide works-folder">
+                <label class="field">
+                  <span>رابط مجلد الأعمال</span>
+                  <input id="profile-folder" name="folder" type="url" inputmode="url" placeholder="رابط مجلد Google Drive" required />
+                </label>
+                <button id="works-link" class="button button-secondary" type="button" aria-haspopup="dialog" hidden>
+                  <i data-lucide="folder-key" aria-hidden="true"></i>
+                  <span>رابط تعديل الأعمال</span>
+                </button>
+              </div>
 
               <label class="field cast-detail-field">
                 <span>العمر</span>
@@ -221,6 +227,34 @@
         </form>
       </section>
     </main>
+
+    <dialog id="works-dialog" class="admin-dialog" aria-labelledby="works-title">
+      <form method="dialog">
+        <div class="dialog-heading">
+          <div>
+            <h2 id="works-title">رابط تعديل الأعمال</h2>
+            <bdi id="works-name"></bdi>
+          </div>
+          <button class="icon-button" aria-label="إغلاق"><i data-lucide="x" aria-hidden="true"></i></button>
+        </div>
+        <p>الرابط وحده لا يمنح صلاحية التعديل. في Drive، اختر «مشاركة» لهذا المجلد فقط وأضف بريد الشخص بصفة «محرّر». أبقِ الوصول العام «مشاهد».</p>
+        <p id="works-status" role="status"></p>
+        <label class="field">
+          <span>رابط المجلد</span>
+          <input id="works-url" dir="ltr" type="url" readonly />
+        </label>
+        <div class="dialog-actions">
+          <a id="works-open" class="button button-secondary" target="_blank" rel="noopener noreferrer">
+            <i data-lucide="folder-open" aria-hidden="true"></i>
+            <span>فتح المجلد</span>
+          </a>
+          <button id="works-copy" type="button" class="button button-primary">
+            <i data-lucide="copy" aria-hidden="true"></i>
+            <span>نسخ الرابط</span>
+          </button>
+        </div>
+      </form>
+    </dialog>
 
     <dialog id="hero-dialog" class="admin-dialog">
       <form id="hero-form" method="dialog">
@@ -434,7 +468,7 @@
     <script src="cast-site-settings.js?v=20260824-hero1"></script>
     <script src="cast-categories.js?v=20260824-154500"></script>
     <script src="cast-admin-auth.js?v=20261117-123856"></script>
-    <script src="cast-admin.js?v=20261115-profile-edits"></script>
+    <script src="cast-admin.js?v=20261212-works"></script>
     <link rel="stylesheet" href="cast-profile-edits.css?v=20261115-3" />
     <script src="cast-profile-edits.js?v=20261115-4"></script>
     <script src="cast-registration-rules.js?v=20261111-review"></script>

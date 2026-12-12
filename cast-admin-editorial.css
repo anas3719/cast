@@ -73,7 +73,27 @@ html:has(.cast-admin-editorial) {
   color: var(--success);
 }
 
+.works-folder {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.works-folder .field { flex: 1 1 240px; }
+.works-folder .button { flex: 0 0 auto; min-height: 46px; }
+#works-link[aria-busy] { opacity: .7; cursor: progress; }
+#works-open { color: var(--text); }
+#works-dialog { overflow-wrap: anywhere; line-height: 1.7; }
+#works-dialog .icon-button { flex-shrink: 0; }
+#works-name { color: var(--accent); font-weight: 700; }
+#works-status { color: var(--muted); }
+#works-dialog .dialog-actions { flex-wrap: wrap; }
+#works-dialog .button { flex: 1 1 auto; text-decoration: none; }
+
 @media (max-width: 680px) {
+  .works-folder .button { flex-grow: 1; }
+
   .cast-admin-editorial .header-actions {
     display: flex;
     flex-wrap: wrap;
