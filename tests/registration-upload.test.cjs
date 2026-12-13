@@ -87,8 +87,8 @@ test('resumable upload does not touch localStorage and resumes its own page-loca
   assert.equal(starts, 2);
 });
 
-test('queued files are signed just in time, completed files are skipped, and lost submission receipts reconcile', async () => {
-  const calls = [], submitted = [], files = [{name:'portrait.png',size:2},{name:'one.mp4',size:4},{name:'two.png',size:3}];
+for (const noPortrait of [false,true]) test(`queued uploads resume and reconcile a lost receipt (no portrait: ${noPortrait})`, async () => {
+  const calls = [], submitted = [], files = [...(noPortrait?[]:[{name:'portrait.png',size:2}]),{name:'one.mp4',size:4},{name:'two.png',size:3}];
   let listener, fail = true, receiptStatus = 'uploading';
   const request = async (action, body) => {
     calls.push({action,...body});
@@ -100,11 +100,14 @@ test('queued files are signed just in time, completed files are skipped, and los
   const context = helpers({form: {addEventListener: (_, callback) => {listener = callback;}, querySelector: () => null},
     busy:false,open:true,stopped:false,attempt:null,activeUpload:null,progress:{value:0},challenge:'synthetic',
     errorBox:{textContent:'',focus(){}},portrait:{files:[files[0]]},
-    selection:() => ({data:{worksMode:'upload',ugc:'yes',autoConsent:true},chosen:files,manifest:files}),
+    selection:() => ({data:{worksMode:'upload',ugc:'yes',autoConsent:true,noPortrait},chosen:files,manifest:files}),
     rules:{validate:()=>({errors:{}}),validateAttachments:()=>({errors:{}})},
     showErrors(){},setBusy(){},resetChallenge(){},document:{querySelector:()=>({textContent:''})},
     receipt: data => {submitted.push(data);},
-    uploadFile:async file => {if (file===files[1] && fail) {fail=false;throw Error('Interrupted');}},
+    uploadFile:async (file,signed) => {
+      assert.equal(file,files[signed.slot-Number(noPortrait)]);
+      if (file===files[1] && fail) {fail=false;throw Error('Interrupted');}
+    },
   });
   context.request = request;
   vm.runInContext(section("  form.addEventListener('submit'", '  window.lucide'), context);
@@ -113,7 +116,7 @@ test('queued files are signed just in time, completed files are skipped, and los
   await listener(event);
   await listener(event);
   assert.equal(calls.filter(item=>item.action==='create').length,1);
-  assert.deepEqual(calls.filter(item=>item.action==='uploads').map(item=>Array.from(item.slots)),[[0],[1],[1],[2]]);
+  assert.deepEqual(calls.filter(item=>item.action==='uploads').map(item=>Array.from(item.slots)),noPortrait?[[1],[2],[2]]:[[0],[1],[1],[2]]);
   assert.equal(calls.filter(item=>item.action==='submit').length,1);
   assert.equal(submitted.length,1);assert.equal(submitted[0].status,'pending');
 });

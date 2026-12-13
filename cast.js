@@ -206,6 +206,9 @@ function getMembersByCategory(categoryKey) {
 
   return indexedMembers
     .sort((first, second) => {
+      const missingPhoto = Number(!String(first.member.photoUrl || "").trim())
+        - Number(!String(second.member.photoUrl || "").trim());
+      if (missingPhoto) return missingPhoto;
       const firstAlways = getAlwaysFirstOrder(first.member);
       const secondAlways = getAlwaysFirstOrder(second.member);
       if (firstAlways !== secondAlways) return firstAlways - secondAlways;

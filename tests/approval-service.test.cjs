@@ -24,6 +24,24 @@ async function grant(value=plan()) {
   return seal({plan:value,connection:await protect({scope:'https://www.googleapis.com/auth/drive.file',access_token:'private-access',refresh_token:'private-refresh-token'}),
     owner:'Bearer '+await seal({sub:OWNER_ID,accessToken:'private-github-token',accessExpires:Date.now()+3600000},'cast-session')},'cast-approval-job','24h');
 }
+
+test('approval allows no-photo Drive and works-only uploads without shifting stored paths',()=>{
+  const value=plan();
+  value.noPortrait=true;
+  value.worksMode='drive';
+  value.files=[];
+  value.profile={...value.profile,photoUrl:'',imageTitle:''};
+  assert.doesNotThrow(()=>validatePlan(value));
+  assert.throws(()=>validatePlan({...value,noPortrait:false}));
+  const base=plan().files[0];
+  const files=[1,2].map((slot)=>({...base, id:'synthetic-file-000'+slot,
+    recordId:`33333333-3333-4333-8333-33333333333${slot}`,
+    path:base.path.replace('/0/',`/${slot}/`),type:'video/mp4'}));
+  assert.doesNotThrow(()=>validatePlan({...value,worksMode:'upload',files}));
+  assert.throws(()=>validatePlan({...value,worksMode:'upload',files:files.slice(0,1)}));
+  assert.throws(()=>validatePlan({...value,worksMode:'upload',files:[{...files[0],path:base.path},files[1]]}));
+  assert.throws(()=>validatePlan({...value,profile:plan().profile}));
+});
 const makeClient=()=>({setCredentials(){},getAccessToken:async()=>({token:'synthetic-only'})});
 
 test('catalog parser rejects execution, duplicate keys and prototype pollution without eval',()=>{

@@ -7,6 +7,8 @@
   const notice = document.querySelector('#registration-notice');
   const errorBox = document.querySelector('#submission-error');
   const portrait = document.querySelector('#portrait-file');
+  const noPortrait = form.elements.namedItem('noPortrait');
+  const portraitName = document.querySelector('#portrait-name');
   const works = document.querySelector('#works-files');
   const cancel = document.querySelector('#cancel-upload');
   const progress = document.querySelector('#upload-progress');
@@ -62,14 +64,15 @@
     // Challenge tokens rotate independently of the applicant's retry identity.
     const input = Object.fromEntries(['name', 'gender', 'age', 'height', 'weight', 'nationality',
       'speaking', 'ugc', 'whatsapp', 'worksMode', 'folderUrl'].map(key => [key, data.get(key) || '']));
-    return { ...input, autoConsent: data.get('autoConsent') === 'on' };
+    return { ...input, autoConsent: data.get('autoConsent') === 'on', noPortrait: data.get('noPortrait') === 'on' };
   }
   function selection() {
     const data = fields();
-    const chosen = [portrait.files[0], ...(data.worksMode === 'upload' ? [...works.files] : [])].filter(Boolean);
+    const photo = data.noPortrait ? null : portrait.files[0];
+    const chosen = [photo, ...(data.worksMode === 'upload' ? [...works.files] : [])].filter(Boolean);
     return { data, chosen, manifest: chosen.map((file, index) => ({ name: file.name, size: file.size,
       type: mediaType(file),
-      role: index === 0 && portrait.files[0] ? 'portrait' : 'work' })) };
+      role: index === 0 && photo ? 'portrait' : 'work' })) };
   }
   function showErrors(errors = {}) {
     document.querySelectorAll('.registration-error').forEach(element => { element.textContent = ''; });
@@ -85,6 +88,7 @@
     busy = value;
     // Keep selected files and values intact when a retryable upload fails.
     for (const input of form.querySelectorAll('input,button')) input.disabled = value;
+    if (noPortrait.checked) portrait.disabled = true;
     submit.disabled = value || !open;
     cancel.disabled = false;
     cancel.hidden = !value;
@@ -140,14 +144,20 @@
       document.querySelector('#drive-works').hidden = !drive;
       document.querySelector('#uploaded-works').hidden = drive;
     }
-    if (event.target === portrait) {
+    if (event.target === portrait || event.target === noPortrait) {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       const image = document.querySelector('#portrait-preview');
       image.hidden = true;
-      if (portrait.files[0]) {
+      portrait.disabled = noPortrait.checked;
+      portrait.required = !noPortrait.checked;
+      portrait.hidden = noPortrait.checked;
+      document.querySelector('#portrait-warning').hidden = noPortrait.checked;
+      portraitName.hidden = !noPortrait.checked;
+      portraitName.textContent = form.elements.namedItem('name').value.trim() || 'الاسم';
+      if (!noPortrait.checked && portrait.files[0]) {
         previewUrl = URL.createObjectURL(portrait.files[0]);
         image.src = previewUrl;
-        image.onload = () => { image.hidden = false; };
+        image.onload = () => { image.hidden = noPortrait.checked; };
         image.onerror = () => { image.hidden = true; };
       }
     }
@@ -161,6 +171,9 @@
         row.append(name, size); list.append(row);
       }
     }
+  });
+  form.elements.namedItem('name').addEventListener('input', event => {
+    if (noPortrait.checked) portraitName.textContent = event.target.value.trim() || 'الاسم';
   });
   form.addEventListener('focusout', event => {
     if (!event.target.name || busy) return;
@@ -183,8 +196,8 @@
     const selected = selection();
     const validated = rules.validate(selected.data);
     const attachments = rules.validateAttachments(selected.manifest, selected.data.worksMode,
-      { imageBytes: 2 * 1024 ** 3, videoBytes: 2 * 1024 ** 3 });
-    if (!portrait.files[0]) attachments.errors.portrait = 'أرفق صورة البروفايل';
+      { imageBytes: 2 * 1024 ** 3, videoBytes: 2 * 1024 ** 3 }, selected.data.noPortrait === true);
+    if (!selected.data.noPortrait && !portrait.files[0]) attachments.errors.portrait = 'أرفق صورة البروفايل';
     const errors = { ...validated.errors, ...attachments.errors };
     if (!selected.data.ugc) errors.ugc = 'اختر نعم أو لا';
     if (selected.data.autoConsent !== true) errors.autoConsent = 'أكد موافقتك قبل الإرسال';
@@ -212,8 +225,9 @@
         attempt.created = true;
       }
       if (stopped) throw new Error('توقف الرفع. أعد المحاولة.');
-      const slots = selected.chosen.map((_, index) => index).filter(index => !attempt.completed.has(index));
-      let done = selected.chosen.reduce((sum, file, index) => sum + (attempt.completed.has(index) ? file.size : 0), 0);
+      const firstSlot = selected.data.noPortrait ? 1 : 0;
+      const slots = selected.chosen.map((_, index) => index + firstSlot).filter(slot => !attempt.completed.has(slot));
+      let done = selected.chosen.reduce((sum, file, index) => sum + (attempt.completed.has(index + firstSlot) ? file.size : 0), 0);
       const total = selected.chosen.reduce((sum, file) => sum + file.size, 0);
       for (const slot of slots) {
         if (stopped) throw new Error('توقف الرفع. أعد المحاولة.');
@@ -221,9 +235,10 @@
         const config = await request('uploads', { id: attempt.id, slots: [slot] }, attempt.ticket);
         const signed = config.uploads.find(item => item.slot === slot);
         if (!signed) throw new Error('تعذر تجهيز الملف للرفع. أعد المحاولة.');
-        await uploadFile(selected.chosen[slot], signed, config, done, total);
+        const file = selected.chosen[slot - firstSlot];
+        await uploadFile(file, signed, config, done, total);
         attempt.completed.add(slot);
-        done += selected.chosen[slot].size;
+        done += file.size;
       }
       if (stopped) throw new Error('توقف الرفع. أعد المحاولة.');
       document.querySelector('#progress-label').textContent = 'جاري التحقق وحفظ الطلب';

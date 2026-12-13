@@ -84,6 +84,22 @@ test('one portrait is separate from the minimum 2 and maximum 10 works', () => {
   assert.equal(rules.validateAttachments([portrait(), { ...works(1)[0], type: 'text/html' }, works(2)[1]], 'upload').valid, false);
 });
 
+test('explicit no-photo signup publishes an empty portrait and still requires works', () => {
+  for (const mode of ['drive', 'upload']) {
+    const value = request();
+    value.noPortrait = true;
+    value.works = { mode, folderUrl:'https://drive.google.com/drive/folders/example123', accessible:true };
+    value.attachments = mode === 'drive' ? [] : works(2);
+    const result = rules.publicProfile(value,{folderUrl:value.works.folderUrl});
+    assert.equal(result.photoUrl,'');
+    assert.equal(result.imageTitle,'');
+    assert.equal(result.name,value.profile.name);
+    assert.equal(rules.reviewReadiness({...value,noPortrait:false}).valid,false);
+    assert.equal(rules.reviewReadiness({...value,attachments:[portrait(),...value.attachments]}).valid,false);
+    if(mode==='upload')assert.equal(rules.reviewReadiness({...value,attachments:works(1)}).valid,false);
+  }
+});
+
 test('videos allow 2 GiB, reject larger files and have no hidden 50 MB cap', () => {
   const files = [portrait(), ...works(2)];
   files[2].size = 900 * 1024 * 1024;

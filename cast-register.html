@@ -9,7 +9,7 @@
   <meta name="robots" content="noindex,nofollow" />
   <title>تسجيل الكاست</title>
   <link rel="stylesheet" href="cast-admin.css?v=20260930" />
-  <link rel="stylesheet" href="cast-registration.css?v=20261009" />
+  <link rel="stylesheet" href="cast-registration.css?v=20261213-no-photo" />
   <link rel="stylesheet" href="cast-editorial.css?v=20261208-2" />
   <link rel="stylesheet" href="cast-register-editorial.css?v=1" />
 </head>
@@ -39,8 +39,11 @@
       <section class="registration-section" aria-labelledby="media-heading">
         <h2 id="media-heading">الصورة والأعمال</h2>
         <div class="portrait-upload">
-          <div class="registration-portrait"><img id="portrait-preview" alt="معاينة صورة البروفايل" hidden /><i data-lucide="image" aria-hidden="true"></i></div>
-          <label class="field"><span>صورة البروفايل</span><input id="portrait-file" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" required aria-describedby="portrait-warning error-portrait" /><small id="portrait-warning" class="registration-error">يُمنع رفع لقطات شاشة لحسابات التواصل الاجتماعي مثل تيك توك وإنستغرام. ارفع صورة شخصية واضحة لوجهك.</small><small id="error-portrait" class="registration-error"></small></label>
+          <div class="registration-portrait"><img id="portrait-preview" alt="معاينة صورة البروفايل" hidden /><bdi id="portrait-name" hidden></bdi><i data-lucide="image" aria-hidden="true"></i></div>
+          <div>
+            <label class="field"><span>صورة البروفايل</span><input id="portrait-file" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" required aria-describedby="portrait-warning error-portrait" /><small id="portrait-warning">يُمنع رفع لقطات شاشة لحسابات التواصل الاجتماعي مثل تيك توك وإنستغرام. ارفع صورة شخصية واضحة لوجهك.</small><small id="error-portrait" class="registration-error"></small></label>
+            <div class="registration-options"><label><input type="checkbox" name="noPortrait" />لا توجد صورة</label></div>
+          </div>
         </div>
         <fieldset class="registration-options works-options"><legend>الأعمال</legend><label><input type="radio" name="worksMode" value="upload" checked />إرفاق صور ومقاطع</label><label><input type="radio" name="worksMode" value="drive" />رابط Google Drive</label></fieldset>
         <div id="uploaded-works">
@@ -61,7 +64,7 @@
   </main>
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script src="vendor/tus.min.js"></script>
-  <script src="cast-registration-rules.js?v=20261212-ugc"></script>
-  <script src="cast-register.js?v=20261212-ugc"></script>
+  <script src="cast-registration-rules.js?v=20261213-no-photo"></script>
+  <script src="cast-register.js?v=20261213-no-photo"></script>
 </body>
 </html>

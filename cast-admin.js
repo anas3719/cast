@@ -790,7 +790,6 @@
       [elements.profileName, profile.name],
       [elements.profileCategory, profile.category],
       [elements.profileFolder, profile.folderUrl],
-      [elements.profilePhoto, profile.photoUrl],
     ];
 
     let valid = true;
@@ -802,7 +801,7 @@
     });
 
     if (!valid) {
-      showToast("أكمل الاسم والقسم وروابط المجلد والصورة", "error");
+      showToast("أكمل الاسم والقسم ورابط المجلد", "error");
     }
     return valid;
   }

@@ -364,5 +364,5 @@ test('registration retry identity excludes rotating challenge fields and preserv
   const read = vm.runInNewContext('(' + source.slice(fieldsFunction.start, fieldsFunction.end) + ')', { FormData, form: {} });
   const first = JSON.stringify(read()); challenge = 'renewed-proof';
   assert.equal(JSON.stringify(read()), first);
-  assert.deepEqual(JSON.parse(first), {...applicant,autoConsent:false});
+  assert.deepEqual(JSON.parse(first), {...applicant,autoConsent:false,noPortrait:false});
 });

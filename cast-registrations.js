@@ -179,6 +179,7 @@
     const form = make('form', undefined, 'registration-review-form');
     form.noValidate = true;
     form.append(make('h3', value.profile.name), make('p', statuses[value.status] || value.status));
+    if (value.noPortrait) form.append(make('p', 'اختار التسجيل بدون صورة.'));
     if (value.duplicate) form.append(make('p', 'طلب مكرر: طابق رقم جوال أو مجلد أعمال مسجلًا.', 'registration-error'));
     if(value.status==='approving') {
       const phases=['تجهيز مجلد الدرايف','نقل الأعمال','تجهيز روابط الأعمال','نشر البروفايل','بانتظار ظهور البروفايل على الموقع'];

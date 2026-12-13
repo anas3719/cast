@@ -11,6 +11,9 @@ const photographersUseManualOrder = photographerSource.some((photographer) =>
 const photographers = photographerSource
   .map((photographer, index) => ({ photographer, index }))
   .sort((first, second) => {
+    const missingPhoto = Number(!String(first.photographer.photoUrl || "").trim())
+      - Number(!String(second.photographer.photoUrl || "").trim());
+    if (missingPhoto) return missingPhoto;
     if (!photographersUseManualOrder) return second.index - first.index;
     const firstOrder = hasPhotographerOrder(first.photographer.displayOrder)
       ? Number(first.photographer.displayOrder)

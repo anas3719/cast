@@ -22,6 +22,9 @@
 .registration-portrait { aspect-ratio: 3 / 4; display: grid; place-items: center; border: 1px solid var(--border); background: var(--surface); border-radius: 6px; overflow: hidden; }
 .registration-portrait img { width: 100%; height: 100%; object-fit: contain; }
 .registration-portrait:has(img:not([hidden])) > svg { display: none; }
+.registration-portrait:has(bdi:not([hidden])) > svg { display: none; }
+.registration-portrait bdi { padding: 8px; text-align: center; font-weight: 700; overflow-wrap: anywhere; }
+.registration-page .field #portrait-warning { color: #9e2138; }
 .registration-portrait svg { width: 32px; height: 32px; color: var(--muted); }
 .registration-page input[type=file] { padding: 10px; white-space: normal; }
 .registration-page input[type=file]::file-selector-button { font: inherit; color: var(--text); background: var(--surface-raised); border: 1px solid var(--border-strong); padding: 6px 10px; border-radius: 4px; margin-inline-end: 10px; cursor: pointer; }

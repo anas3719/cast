@@ -90,7 +90,7 @@
       privateContact: { whatsapp }, works: { mode, folderUrl } };
   }
 
-  function validateAttachments(files, mode, fileLimits = limits) {
+  function validateAttachments(files, mode, fileLimits = limits, noPortrait = false) {
     const errors = {};
     if (!["drive", "upload"].includes(mode)) errors.worksMode = "حدد طريقة إضافة الأعمال";
     if (!Array.isArray(files)) return { valid: false, errors: { files: "المرفقات غير صحيحة" } };
@@ -99,9 +99,11 @@
     }
     const portraits = files.filter(file => file.role === "portrait");
     const works = files.filter(file => file.role === "work");
-    if (portraits.length !== 1) errors.portrait = "أرفق صورة بروفايل واحدة";
+    if (portraits.length !== (noPortrait ? 0 : 1)) {
+      errors.portrait = noPortrait ? "أزل صورة البروفايل أو ألغِ خيار لا توجد صورة" : "أرفق صورة بروفايل واحدة";
+    }
     if (mode === "upload" && (works.length < 2 || works.length > 10)) errors.works = "أرفق من عملين إلى 10 أعمال، غير صورة البروفايل";
-    if (mode === "drive" && works.length) errors.works = "أرفق صورة البروفايل فقط عند استخدام رابط الدرايف";
+    if (mode === "drive" && works.length) errors.works = "استخدم رابط الدرايف للأعمال بدل إرفاقها";
     const ids = new Set();
     files.forEach((file, index) => {
       const key = "file-" + index;
@@ -126,7 +128,7 @@
     const result = validate({ ...request.profile, whatsapp: request.privateContact?.whatsapp,
       worksMode: request.works?.mode, folderUrl: request.works?.folderUrl });
     if (!result.valid) errors.push(...Object.values(result.errors));
-    const attachments = validateAttachments(request.attachments, request.works?.mode);
+    const attachments = validateAttachments(request.attachments, request.works?.mode, limits, request.noPortrait === true);
     if (!attachments.valid) errors.push(...Object.values(attachments.errors));
     if (Array.isArray(request.attachments) && request.attachments.some(file => file.verified !== true)) {
       errors.push("لم يكتمل التحقق من المرفقات في التخزين الخاص");
@@ -144,7 +146,8 @@
     if (!/^registration-[a-f0-9-]{36}$/.test(request.profileId || "")) throw new Error("معرف البروفايل غير صحيح");
     const folderUrl = driveFolder(approvedMedia.folderUrl);
     const photoId = approvedMedia.photoId;
-    if (!folderUrl || !/^[A-Za-z0-9_-]{10,100}$/.test(photoId || "")) throw new Error("روابط النشر غير جاهزة");
+    const noPortrait = request.noPortrait === true;
+    if (!folderUrl || (!noPortrait && !/^[A-Za-z0-9_-]{10,100}$/.test(photoId || ""))) throw new Error("روابط النشر غير جاهزة");
     const profile = request.profile;
     const speaking = profile.gender === "female"
       ? profile.speaking === "yes" ? "متحدثة" : "غير متحدثة"
@@ -152,8 +155,8 @@
     // A strict allowlist keeps contact details out of public JS, even after approval.
     return {
       id: request.profileId, name: profile.name.trim(), category: classify(profile.gender, profile.age),
-      folderUrl, photoUrl: "https://drive.google.com/thumbnail?id=" + photoId + "&sz=w1000",
-      imageTitle: "صورة البروفايل", age: String(number(profile.age)), height: String(number(profile.height)),
+      folderUrl, photoUrl: noPortrait ? "" : "https://drive.google.com/thumbnail?id=" + photoId + "&sz=w1000",
+      imageTitle: noPortrait ? "" : "صورة البروفايل", age: String(number(profile.age)), height: String(number(profile.height)),
       weight: String(number(profile.weight)), nationality: String(profile.nationality || "").trim(), speaking,
       ...(["yes", "no"].includes(profile.ugc) ? { ugc: profile.ugc } : {}),
     };
