@@ -109,7 +109,7 @@ window.castMembers = [
     "weight": "39",
     "nationality": "سعودي",
     "speaking": "غير متحدث",
-    "displayOrder": 3,
+    "displayOrder": 4,
     "completedOrder": 17,
     "note": ""
   },
@@ -125,7 +125,7 @@ window.castMembers = [
     "weight": "30",
     "nationality": "فلسطيني",
     "speaking": "متحدث",
-    "displayOrder": 4,
+    "displayOrder": 5,
     "completedOrder": 21,
     "note": ""
   },
@@ -439,7 +439,7 @@ window.castMembers = [
     "weight": "",
     "nationality": "",
     "speaking": "",
-    "displayOrder": 5,
+    "displayOrder": 6,
     "note": ""
   },
   {
@@ -577,7 +577,7 @@ window.castMembers = [
     "weight": "21",
     "nationality": "سعودي",
     "speaking": "متحدث",
-    "displayOrder": 6,
+    "displayOrder": 7,
     "completedOrder": 30,
     "note": ""
   },
@@ -781,7 +781,7 @@ window.castMembers = [
     "weight": "24",
     "nationality": "سعودي",
     "speaking": "متحدث",
-    "displayOrder": 7,
+    "displayOrder": 8,
     "completedOrder": 24,
     "note": "",
     "photoPosition": "top"
@@ -1008,7 +1008,7 @@ window.castMembers = [
     "weight": "40",
     "nationality": "",
     "speaking": "متحدث",
-    "displayOrder": 8,
+    "displayOrder": 9,
     "note": ""
   },
   {
@@ -1145,7 +1145,7 @@ window.castMembers = [
     "weight": "37",
     "nationality": "سعودي",
     "speaking": "متحدث",
-    "displayOrder": 9,
+    "displayOrder": 10,
     "completedOrder": 28,
     "note": ""
   },
@@ -1161,7 +1161,7 @@ window.castMembers = [
     "weight": "37",
     "nationality": "سعودي",
     "speaking": "متحدث",
-    "displayOrder": 10,
+    "displayOrder": 11,
     "completedOrder": 29,
     "note": ""
   },
@@ -1185,7 +1185,7 @@ window.castMembers = [
     "weight": "23",
     "nationality": "يمني",
     "speaking": "متحدث",
-    "displayOrder": 11,
+    "displayOrder": 12,
     "completedOrder": 32,
     "note": ""
   },
@@ -1277,7 +1277,7 @@ window.castMembers = [
     "weight": "29",
     "nationality": "يمني",
     "speaking": "متحدث",
-    "displayOrder": 2,
+    "displayOrder": 3,
     "approvalOrder": 1791470600141,
     "photoPosition": "top"
   },
@@ -1384,7 +1384,7 @@ window.castMembers = [
     "weight": "32.5",
     "nationality": "سعودي",
     "speaking": "متحدث",
-    "displayOrder": 1,
+    "displayOrder": 2,
     "approvalOrder": 1794426087744
   },
   {
@@ -1530,6 +1530,22 @@ window.castMembers = [
     "speaking": "متحدثة",
     "ugc": "yes",
     "approvalOrder": 1797194121743,
+    "displayOrder": 1
+  },
+  {
+    "id": "registration-cc15f3f6-f0f2-43bf-a679-95f7180f6260",
+    "name": "امير محمد",
+    "category": "boys",
+    "folderUrl": "https://drive.google.com/drive/folders/1ubYIYcEs1MoWLmMUvi4KxSk5aD6y6rzQ",
+    "photoUrl": "https://drive.google.com/thumbnail?id=1NLQzJWE-X5eOqXXbJTarRBb1EwGV72_e&sz=w1000",
+    "imageTitle": "صورة البروفايل",
+    "age": "11",
+    "height": "138",
+    "weight": "37",
+    "nationality": "",
+    "speaking": "متحدث",
+    "ugc": "yes",
+    "approvalOrder": 1797250219007,
     "displayOrder": 1
   }
 ];
