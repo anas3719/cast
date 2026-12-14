@@ -225,6 +225,93 @@ body.cast-page::before, body.registration-page::before, body.cast-admin-editoria
   box-shadow: none;
 }
 
+.cast-grid > [hidden] { display: none !important; }
+.cast-page .section-heading:has(.cast-shooting-filter) {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.cast-section-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  inline-size: max-content;
+  max-inline-size: 100%;
+}
+.cast-shooting-filter {
+  position: relative;
+  z-index: 5;
+  inline-size: 205px;
+  max-inline-size: 100%;
+  color: var(--editorial-ink);
+}
+.cast-shooting-filter summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 6px 12px;
+  list-style: none;
+  border: 1px solid var(--editorial-rule);
+  border-radius: 6px;
+  background: #f7f3ec;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cast-shooting-filter summary::-webkit-details-marker { display: none; }
+.cast-shooting-filter summary::after {
+  content: "";
+  inline-size: 6px;
+  block-size: 6px;
+  border-right: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  rotate: 45deg;
+  flex: none;
+}
+.cast-shooting-filter[open] summary { border-color: var(--editorial-wine); }
+.cast-shooting-filter__current {
+  margin-inline-start: auto;
+  color: var(--editorial-wine);
+}
+.cast-shooting-filter ul {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(100% + 6px);
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border: 1px solid var(--editorial-rule);
+  border-radius: 6px;
+  background: #fcf8f2;
+  box-shadow: 0 10px 25px #17141224;
+}
+.cast-shooting-filter button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+.cast-shooting-filter button:is(:hover, [aria-pressed="true"]) {
+  background: #efe0e1;
+  color: var(--editorial-wine);
+}
+.cast-shooting-filter button[aria-pressed="true"]::after { content: "\2713"; }
+.cast-shooting-filter :is(summary, button):focus-visible {
+  outline: 2px solid var(--editorial-wine);
+  outline-offset: 2px;
+}
+
 .cast-page .cast-selection-dock {
   --ink: var(--editorial-light);
   --muted: #d6c9bd;

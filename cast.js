@@ -14,6 +14,11 @@ const missingValue = "يضاف لاحقًا";
 const isCastHomePage = document.body.classList.contains("cast-home-page");
 const memberById = new Map(castMembers.map((member) => [member.id, member]));
 const selectionStorageKey = "anas-cast-selection-v1";
+const shootingTypes = new Map([
+  ["ugc-only", "UGC فقط"],
+  ["ugc-and-ads", "UGC وإعلانات"],
+  ["ads-only", "إعلانات فقط"],
+]);
 
 function applyHomeSettings() {
   if (!isCastHomePage) return;
@@ -345,7 +350,9 @@ function createCastCard(member) {
       createInfoItem("الوزن", member.weight),
       createInfoItem("الجنسية", member.nationality),
       createInfoItem("متحدث/غير متحدث", member.speaking),
-      createInfoItem("UGC", member.ugc === "yes" ? "نعم" : member.ugc === "no" ? "لا" : "", "غير محدد"),
+      shootingTypes.has(member.shootingType)
+        ? createInfoItem("نوع التصوير", shootingTypes.get(member.shootingType))
+        : createInfoItem("UGC", member.ugc === "yes" ? "نعم" : member.ugc === "no" ? "لا" : "", "غير محدد"),
       createInfoItem("ملاحظة", member.note, ""),
     );
     body.append(infoList);
@@ -425,6 +432,56 @@ function renderCategoryCards() {
   }));
 }
 
+function createShootingFilter(cards, count, empty) {
+  const filter = document.createElement("details");
+  filter.className = "cast-shooting-filter";
+  const summary = document.createElement("summary");
+  const current = document.createElement("span");
+  current.className = "cast-shooting-filter__current";
+  current.textContent = "الكل";
+  summary.append("نوع التصوير", current);
+  const list = document.createElement("ul");
+
+  for (const [value, label] of [["", "الكل"], ...shootingTypes]) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.setAttribute("aria-pressed", String(!value));
+    button.addEventListener("click", () => {
+      let visible = 0;
+      for (const { member, card } of cards) {
+        card.hidden = Boolean(value && member.shootingType !== value);
+        if (!card.hidden) visible += 1;
+      }
+      count.textContent = `${visible} ملف`;
+      empty.hidden = visible > 0;
+      empty.textContent = value
+        ? "ما فيه بروفايلات تطابق نوع التصوير المختار."
+        : "القسم جاهز لإضافة البروفايلات من لوحة الإدارة.";
+      current.textContent = label;
+      for (const option of list.querySelectorAll("button")) {
+        option.setAttribute("aria-pressed", String(option === button));
+      }
+      filter.open = false;
+      summary.focus();
+    });
+    item.append(button);
+    list.append(item);
+  }
+  filter.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !filter.open) return;
+    event.preventDefault();
+    filter.open = false;
+    summary.focus();
+  });
+  filter.addEventListener("focusout", (event) => {
+    if (event.relatedTarget && !filter.contains(event.relatedTarget)) filter.open = false;
+  });
+  filter.append(summary, list);
+  return filter;
+}
+
 function renderSections() {
   if (!castSections) return;
   const requestedKeys = getRequestedCategoryKeys();
@@ -451,17 +508,22 @@ function renderSections() {
     const count = document.createElement("span");
     count.className = "cast-count";
     count.textContent = `${members.length} ملف`;
-    heading.append(titleBlock, count);
 
     const grid = document.createElement("div");
     grid.className = "cast-grid";
-    if (members.length) members.forEach((member) => grid.appendChild(createCastCard(member)));
-    else {
-      const empty = document.createElement("p");
-      empty.className = "cast-empty";
-      empty.textContent = "القسم جاهز لإضافة البروفايلات من لوحة الإدارة.";
-      grid.appendChild(empty);
+    const cards = members.map((member) => ({ member, card: createCastCard(member) }));
+    const empty = document.createElement("p");
+    empty.className = "cast-empty";
+    empty.textContent = "القسم جاهز لإضافة البروفايلات من لوحة الإدارة.";
+    empty.hidden = cards.length > 0;
+    grid.append(...cards.map(({ card }) => card), empty);
+    const controls = document.createElement("div");
+    controls.className = "cast-section-controls";
+    if (category.profileType !== "simple") {
+      controls.append(createShootingFilter(cards, count, empty));
     }
+    controls.append(count);
+    heading.append(titleBlock, controls);
     section.append(heading, grid);
     return section;
   });
@@ -469,6 +531,12 @@ function renderSections() {
   castSections.replaceChildren(...sectionNodes);
   syncRenderedSelections();
 }
+
+document.addEventListener("click", (event) => {
+  for (const filter of document.querySelectorAll(".cast-shooting-filter[open]")) {
+    if (!filter.contains(event.target)) filter.open = false;
+  }
+});
 
 function createSelectionDock() {
   if (!document.body.classList.contains("cast-page")) return null;

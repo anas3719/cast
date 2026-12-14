@@ -122,6 +122,7 @@
     profileNationality: document.querySelector("#profile-nationality"),
     profileSpeaking: document.querySelector("#profile-speaking"),
     profileUgc: document.querySelector("#profile-ugc"),
+    profileShootingType: document.querySelector("#profile-shooting-type"),
     profileNote: document.querySelector("#profile-note"),
     deleteProfile: document.querySelector("#delete-profile"),
     cancelEdit: document.querySelector("#cancel-edit"),
@@ -655,6 +656,7 @@
     elements.profileNationality.value = member.nationality || "";
     elements.profileSpeaking.value = member.speaking || "";
     elements.profileUgc.value = member.ugc || "";
+    elements.profileShootingType.value = member.shootingType || "";
     elements.profileNote.value = member.note || "";
     updateCategoryForm();
     updatePhotoPreview();
@@ -756,6 +758,7 @@
       nationality: elements.profileNationality.value.trim(),
       speaking: elements.profileSpeaking.value,
       ugc: isSimpleCategory(elements.profileCategory.value) ? "" : elements.profileUgc.value,
+      shootingType: isSimpleCategory(elements.profileCategory.value) ? "" : elements.profileShootingType.value,
       note: elements.profileNote.value.trim(),
     };
   }

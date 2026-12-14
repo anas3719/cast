@@ -1419,6 +1419,7 @@ window.castMembers = [
   },
   {
     "id": "registration-fe33e350-0ab5-411d-b5f5-4ba5302cc69f",
+    "shootingType": "ugc-only",
     "name": "سعاد عبدالله",
     "category": "women",
     "folderUrl": "https://drive.google.com/drive/folders/1ajp0Zq6c0nQfHvd6QhXt9N5Sjazzsrq3",
@@ -1434,6 +1435,7 @@ window.castMembers = [
   },
   {
     "id": "registration-49c53114-f764-4821-a2b9-e89264c6837b",
+    "shootingType": "ugc-only",
     "name": "حنين عبدالله",
     "category": "women",
     "folderUrl": "https://drive.google.com/drive/folders/1DV9suw2ZjHH6IwG18VAmhu2X-s8dFD5w",
@@ -1449,6 +1451,7 @@ window.castMembers = [
   },
   {
     "id": "registration-3d856df7-6474-42d8-9af1-08f91c023752",
+    "shootingType": "ugc-only",
     "name": "malak Alotaibi",
     "category": "women",
     "folderUrl": "https://drive.google.com/drive/folders/1VqC34H7SU2s7OZIAHbivtHJpxWrPhSJu",
@@ -1464,6 +1467,7 @@ window.castMembers = [
   },
   {
     "id": "registration-66f45271-238c-45e7-90f0-9df857dc732f",
+    "shootingType": "ugc-only",
     "name": "ويف",
     "category": "women",
     "folderUrl": "https://drive.google.com/drive/folders/16uoBs8ut5s2uwxMB-7lYx-7sz7e5R_sr",
@@ -1513,6 +1517,7 @@ window.castMembers = [
   },
   {
     "id": "registration-633ae400-2b84-4db9-a871-afeb92bd2c51",
+    "shootingType": "ugc-only",
     "name": "عهد عبدالواحد",
     "category": "women",
     "folderUrl": "https://drive.google.com/drive/folders/1SlXZQdyDzqSbK3OzIrHuFaSf96dIRyGc",
