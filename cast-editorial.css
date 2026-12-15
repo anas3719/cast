@@ -226,12 +226,6 @@ body.cast-page::before, body.registration-page::before, body.cast-admin-editoria
 }
 
 .cast-grid > [hidden] { display: none !important; }
-.cast-unclassified-heading {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: var(--editorial-muted);
-  font-size: 1rem;
-}
 .cast-page .section-heading:has(.cast-shooting-filter) {
   align-items: center;
   flex-wrap: wrap;

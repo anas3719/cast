@@ -212,12 +212,16 @@ function getMembersByCategory(categoryKey) {
 
   return indexedMembers
     .sort((first, second) => {
-      const missingPhoto = Number(!String(first.member.photoUrl || "").trim())
-        - Number(!String(second.member.photoUrl || "").trim());
-      if (missingPhoto) return missingPhoto;
       const firstAlways = getAlwaysFirstOrder(first.member);
       const secondAlways = getAlwaysFirstOrder(second.member);
       if (firstAlways !== secondAlways) return firstAlways - secondAlways;
+
+      const newest = (Number(second.member.approvalOrder) || 0) - (Number(first.member.approvalOrder) || 0);
+      if (newest) return newest;
+
+      const missingPhoto = Number(!String(first.member.photoUrl || "").trim())
+        - Number(!String(second.member.photoUrl || "").trim());
+      if (missingPhoto) return missingPhoto;
 
       if (usesManualOrder) {
         const firstOrder = hasNumericOrder(first.member.displayOrder)
@@ -356,6 +360,9 @@ function createCastCard(member) {
         : createInfoItem("UGC", member.ugc === "yes" ? "نعم" : member.ugc === "no" ? "لا" : "", "غير محدد"),
       createInfoItem("ملاحظة", member.note, ""),
     );
+    if (!shootingTypes.has(member.shootingType)) {
+      infoList.append(createInfoItem("نوع التصوير", "", "غير محدد"));
+    }
     body.append(infoList);
   }
   body.append(selectLabel);
@@ -433,7 +440,7 @@ function renderCategoryCards() {
   }));
 }
 
-function createShootingFilter(cards, count, empty, unclassifiedHeading) {
+function createShootingFilter(cards, count, empty) {
   const filter = document.createElement("details");
   filter.className = "cast-shooting-filter";
   const summary = document.createElement("summary");
@@ -444,15 +451,12 @@ function createShootingFilter(cards, count, empty, unclassifiedHeading) {
 
   function apply(value) {
     let visible = 0;
-    let unclassified = 0;
     for (const { member, card } of cards) {
       const showUnclassified = value === defaultShootingType && !shootingTypes.has(member.shootingType);
       card.hidden = !showUnclassified && member.shootingType !== value;
       if (!card.hidden) visible += 1;
-      if (showUnclassified) unclassified += 1;
     }
     count.textContent = `${visible} ملف`;
-    unclassifiedHeading.hidden = unclassified === 0;
     empty.hidden = visible > 0;
     empty.textContent = "ما فيه بروفايلات تطابق نوع التصوير المختار.";
     current.textContent = shootingTypes.get(value);
@@ -527,16 +531,7 @@ function renderSections() {
     const controls = document.createElement("div");
     controls.className = "cast-section-controls";
     if (category.profileType !== "simple") {
-      const unclassifiedHeading = document.createElement("h3");
-      unclassifiedHeading.className = "cast-unclassified-heading";
-      unclassifiedHeading.textContent = "نوع التصوير غير محدد";
-      grid.replaceChildren(
-        ...cards.filter(({ member }) => shootingTypes.has(member.shootingType)).map(({ card }) => card),
-        unclassifiedHeading,
-        ...cards.filter(({ member }) => !shootingTypes.has(member.shootingType)).map(({ card }) => card),
-        empty,
-      );
-      controls.append(createShootingFilter(cards, count, empty, unclassifiedHeading));
+      controls.append(createShootingFilter(cards, count, empty));
     }
     controls.append(count);
     heading.append(titleBlock, controls);
