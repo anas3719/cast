@@ -14,9 +14,10 @@ const missingValue = "يضاف لاحقًا";
 const isCastHomePage = document.body.classList.contains("cast-home-page");
 const memberById = new Map(castMembers.map((member) => [member.id, member]));
 const selectionStorageKey = "anas-cast-selection-v1";
+const defaultShootingType = "ugc-and-ads";
 const shootingTypes = new Map([
+  [defaultShootingType, "إعلانات وUGC"],
   ["ugc-only", "UGC فقط"],
-  ["ugc-and-ads", "UGC وإعلانات"],
   ["ads-only", "إعلانات فقط"],
 ]);
 
@@ -432,34 +433,39 @@ function renderCategoryCards() {
   }));
 }
 
-function createShootingFilter(cards, count, empty) {
+function createShootingFilter(cards, count, empty, unclassifiedHeading) {
   const filter = document.createElement("details");
   filter.className = "cast-shooting-filter";
   const summary = document.createElement("summary");
   const current = document.createElement("span");
   current.className = "cast-shooting-filter__current";
-  current.textContent = "الكل";
   summary.append("نوع التصوير", current);
   const list = document.createElement("ul");
 
-  for (const [value, label] of [["", "الكل"], ...shootingTypes]) {
+  function apply(value) {
+    let visible = 0;
+    let unclassified = 0;
+    for (const { member, card } of cards) {
+      const showUnclassified = value === defaultShootingType && !shootingTypes.has(member.shootingType);
+      card.hidden = !showUnclassified && member.shootingType !== value;
+      if (!card.hidden) visible += 1;
+      if (showUnclassified) unclassified += 1;
+    }
+    count.textContent = `${visible} ملف`;
+    unclassifiedHeading.hidden = unclassified === 0;
+    empty.hidden = visible > 0;
+    empty.textContent = "ما فيه بروفايلات تطابق نوع التصوير المختار.";
+    current.textContent = shootingTypes.get(value);
+  }
+
+  for (const [value, label] of shootingTypes) {
     const item = document.createElement("li");
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = label;
-    button.setAttribute("aria-pressed", String(!value));
+    button.setAttribute("aria-pressed", String(value === defaultShootingType));
     button.addEventListener("click", () => {
-      let visible = 0;
-      for (const { member, card } of cards) {
-        card.hidden = Boolean(value && member.shootingType !== value);
-        if (!card.hidden) visible += 1;
-      }
-      count.textContent = `${visible} ملف`;
-      empty.hidden = visible > 0;
-      empty.textContent = value
-        ? "ما فيه بروفايلات تطابق نوع التصوير المختار."
-        : "القسم جاهز لإضافة البروفايلات من لوحة الإدارة.";
-      current.textContent = label;
+      apply(value);
       for (const option of list.querySelectorAll("button")) {
         option.setAttribute("aria-pressed", String(option === button));
       }
@@ -479,6 +485,7 @@ function createShootingFilter(cards, count, empty) {
     if (event.relatedTarget && !filter.contains(event.relatedTarget)) filter.open = false;
   });
   filter.append(summary, list);
+  apply(defaultShootingType);
   return filter;
 }
 
@@ -520,7 +527,16 @@ function renderSections() {
     const controls = document.createElement("div");
     controls.className = "cast-section-controls";
     if (category.profileType !== "simple") {
-      controls.append(createShootingFilter(cards, count, empty));
+      const unclassifiedHeading = document.createElement("h3");
+      unclassifiedHeading.className = "cast-unclassified-heading";
+      unclassifiedHeading.textContent = "نوع التصوير غير محدد";
+      grid.replaceChildren(
+        ...cards.filter(({ member }) => shootingTypes.has(member.shootingType)).map(({ card }) => card),
+        unclassifiedHeading,
+        ...cards.filter(({ member }) => !shootingTypes.has(member.shootingType)).map(({ card }) => card),
+        empty,
+      );
+      controls.append(createShootingFilter(cards, count, empty, unclassifiedHeading));
     }
     controls.append(count);
     heading.append(titleBlock, controls);
