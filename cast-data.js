@@ -18,6 +18,7 @@ window.castMembers = [
   },
   {
     "id": "anas-omar",
+    "shootingType": "ugc-and-ads",
     "name": "انس عمر",
     "category": "men",
     "folderUrl": "https://anasomar.sa/",
@@ -34,6 +35,7 @@ window.castMembers = [
   },
   {
     "id": "hashem-mirah",
+    "shootingType": "ugc-and-ads",
     "name": "هاشم ميره",
     "category": "men",
     "folderUrl": "https://drive.google.com/drive/folders/1tz761GhQiC0Sga5rWdBtQqOPSxelnB-3",
@@ -349,6 +351,7 @@ window.castMembers = [
   },
   {
     "id": "khalid",
+    "shootingType": "ugc-and-ads",
     "name": "خالد علي",
     "category": "men",
     "folderUrl": "https://drive.google.com/drive/folders/1dIMaWdnBkB8QU0y1o3mVzMU-3d5wIG6s",
@@ -380,6 +383,7 @@ window.castMembers = [
   },
   {
     "id": "khalid-halawani",
+    "shootingType": "ugc-and-ads",
     "name": "خالد حلواني",
     "category": "men",
     "folderUrl": "https://drive.google.com/drive/folders/1jXUfA-WU99vnYHJyBv7Mw8Q2wp1TNg92",
@@ -710,6 +714,7 @@ window.castMembers = [
   },
   {
     "id": "fawzan",
+    "shootingType": "ugc-and-ads",
     "name": "فوزان",
     "category": "men",
     "folderUrl": "https://drive.google.com/drive/folders/1m2wgvdpuwVAuw-bSvCMzyfSrmfebkPPN",
@@ -726,6 +731,7 @@ window.castMembers = [
   },
   {
     "id": "faisal-zaid",
+    "shootingType": "ugc-and-ads",
     "name": "فيصل زيد",
     "category": "men",
     "folderUrl": "https://drive.google.com/drive/folders/1bxag0wTh6YTWDrYZsFntdU99nAJB1hnD",
